@@ -1,0 +1,512 @@
+[
+  {
+    "id": "saluti",
+    "it": "Saluti e presentazioni",
+    "de": "Begrüßung und Vorstellung",
+    "words": [
+      "你好",
+      "你",
+      "好",
+      "请问",
+      "请",
+      "问",
+      "叫",
+      "什么",
+      "名字",
+      "我",
+      "呢",
+      "认识",
+      "很",
+      "高兴",
+      "对不起",
+      "姓",
+      "是",
+      "早上好",
+      "不",
+      "谢谢",
+      "不客气",
+      "好久不见",
+      "客气"
+    ],
+    "examples": [
+      {
+        "tokens": [
+          "你好"
+        ],
+        "it": "Ciao!",
+        "de": "Hallo!"
+      },
+      {
+        "tokens": [
+          "我",
+          "很",
+          "高兴"
+        ],
+        "it": "Sono molto contento.",
+        "de": "Ich bin sehr froh."
+      }
+    ]
+  },
+  {
+    "id": "famiglia",
+    "it": "Persone e famiglia",
+    "de": "Menschen und Familie",
+    "words": [
+      "你们",
+      "大家",
+      "他",
+      "她",
+      "人",
+      "爸爸",
+      "的",
+      "弟弟",
+      "哥哥",
+      "和",
+      "家",
+      "姐姐",
+      "妈妈",
+      "妹妹",
+      "也",
+      "有",
+      "没有",
+      "这",
+      "都",
+      "照片",
+      "他们"
+    ],
+    "examples": [
+      {
+        "tokens": [
+          "这",
+          "是",
+          "我",
+          "的",
+          "妈妈"
+        ],
+        "it": "Questa è mia mamma.",
+        "de": "Das ist meine Mutter."
+      },
+      {
+        "tokens": [
+          "我",
+          "有",
+          "弟弟"
+        ],
+        "it": "Ho un fratello minore.",
+        "de": "Ich habe einen jüngeren Bruder."
+      }
+    ]
+  },
+  {
+    "id": "numeri",
+    "it": "Numeri ed età",
+    "de": "Zahlen und Alter",
+    "words": [
+      "一",
+      "二",
+      "三",
+      "四",
+      "五",
+      "六",
+      "七",
+      "八",
+      "九",
+      "十",
+      "几",
+      "个",
+      "两",
+      "年龄",
+      "多大",
+      "岁"
+    ],
+    "examples": [
+      {
+        "tokens": [
+          "你",
+          "多大"
+        ],
+        "it": "Quanti anni hai?",
+        "de": "Wie alt bist du?"
+      },
+      {
+        "tokens": [
+          "我",
+          "十",
+          "岁"
+        ],
+        "it": "Ho dieci anni.",
+        "de": "Ich bin zehn Jahre alt."
+      }
+    ]
+  },
+  {
+    "id": "scuola",
+    "it": "Scuola e professioni",
+    "de": "Schule und Berufe",
+    "words": [
+      "中文",
+      "小姐",
+      "先生",
+      "女士",
+      "太太",
+      "同学",
+      "老师",
+      "学校",
+      "学生",
+      "记者",
+      "做",
+      "工作",
+      "医生",
+      "医院",
+      "姓名",
+      "大学"
+    ],
+    "examples": [
+      {
+        "tokens": [
+          "他",
+          "是",
+          "老师"
+        ],
+        "it": "Lui è insegnante.",
+        "de": "Er ist Lehrer."
+      },
+      {
+        "tokens": [
+          "她",
+          "是",
+          "医生"
+        ],
+        "it": "Lei è medico.",
+        "de": "Sie ist Ärztin."
+      }
+    ]
+  },
+  {
+    "id": "paesi",
+    "it": "Paesi e nazionalità",
+    "de": "Länder und Nationalitäten",
+    "words": [
+      "日本",
+      "国",
+      "中国",
+      "英国",
+      "美国",
+      "法国",
+      "德国",
+      "奥地利",
+      "瑞士",
+      "加拿大",
+      "澳大利亚",
+      "韩国",
+      "墨西哥",
+      "肯尼亚",
+      "泰国",
+      "埃及",
+      "新加坡",
+      "印度",
+      "南非",
+      "国籍"
+    ],
+    "examples": [
+      {
+        "tokens": [
+          "我",
+          "是",
+          "中国",
+          "人"
+        ],
+        "it": "Sono cinese.",
+        "de": "Ich komme aus China."
+      },
+      {
+        "tokens": [
+          "她",
+          "是",
+          "德国",
+          "人"
+        ],
+        "it": "Lei è tedesca.",
+        "de": "Sie kommt aus Deutschland."
+      }
+    ]
+  },
+  {
+    "id": "citta",
+    "it": "Città e abitare",
+    "de": "Städte und Wohnen",
+    "words": [
+      "吗",
+      "哪里",
+      "哪",
+      "住",
+      "在",
+      "伦敦",
+      "北京",
+      "青岛",
+      "香港",
+      "悉尼",
+      "柏林",
+      "汉堡",
+      "慕尼黑",
+      "出生地",
+      "上海",
+      "公园",
+      "公寓",
+      "房间"
+    ],
+    "examples": [
+      {
+        "tokens": [
+          "我",
+          "住",
+          "在",
+          "上海"
+        ],
+        "it": "Abito a Shanghai.",
+        "de": "Ich wohne in Shanghai."
+      },
+      {
+        "tokens": [
+          "你",
+          "住",
+          "在",
+          "哪里"
+        ],
+        "it": "Dove abiti?",
+        "de": "Wo wohnst du?"
+      }
+    ]
+  },
+  {
+    "id": "stati",
+    "it": "Stati d’animo",
+    "de": "Stimmung und Befinden",
+    "words": [
+      "但是",
+      "还好",
+      "可是",
+      "累",
+      "忙",
+      "太",
+      "最近",
+      "现在",
+      "知道",
+      "真"
+    ],
+    "examples": [
+      {
+        "tokens": [
+          "我",
+          "现在",
+          "很",
+          "忙"
+        ],
+        "it": "Adesso sono molto impegnato.",
+        "de": "Ich bin gerade sehr beschäftigt."
+      },
+      {
+        "tokens": [
+          "我",
+          "很",
+          "累"
+        ],
+        "it": "Sono molto stanco.",
+        "de": "Ich bin sehr müde."
+      }
+    ]
+  },
+  {
+    "id": "aspetto",
+    "it": "Aspetto fisico",
+    "de": "Aussehen",
+    "words": [
+      "高",
+      "帅",
+      "老",
+      "年轻",
+      "漂亮",
+      "矮",
+      "头发",
+      "长",
+      "短",
+      "个子",
+      "可爱"
+    ],
+    "examples": [
+      {
+        "tokens": [
+          "她",
+          "的",
+          "头发",
+          "很",
+          "长"
+        ],
+        "it": "Lei ha i capelli molto lunghi.",
+        "de": "Sie hat sehr lange Haare."
+      },
+      {
+        "tokens": [
+          "他",
+          "很",
+          "高"
+        ],
+        "it": "Lui è molto alto.",
+        "de": "Er ist sehr groß."
+      }
+    ]
+  },
+  {
+    "id": "interessi",
+    "it": "Interessi",
+    "de": "Interessen",
+    "words": [
+      "电影",
+      "明星",
+      "动物",
+      "熊猫",
+      "演员",
+      "谁",
+      "酷",
+      "最",
+      "喜欢",
+      "篮球",
+      "运动员"
+    ],
+    "examples": [
+      {
+        "tokens": [
+          "我",
+          "喜欢",
+          "篮球"
+        ],
+        "it": "Mi piace il basket.",
+        "de": "Ich mag Basketball."
+      },
+      {
+        "tokens": [
+          "她",
+          "喜欢",
+          "熊猫"
+        ],
+        "it": "A lei piacciono i panda.",
+        "de": "Sie mag Pandas."
+      }
+    ]
+  },
+  {
+    "id": "telefono",
+    "it": "Telefono",
+    "de": "Telefon",
+    "words": [
+      "电话",
+      "号码",
+      "手机",
+      "多少",
+      "可以",
+      "给",
+      "打电话"
+    ],
+    "examples": [
+      {
+        "tokens": [
+          "我",
+          "可以",
+          "给",
+          "你",
+          "打电话",
+          "吗"
+        ],
+        "it": "Posso telefonarti?",
+        "de": "Darf ich dich anrufen?"
+      },
+      {
+        "tokens": [
+          "这",
+          "是",
+          "我",
+          "的",
+          "手机"
+        ],
+        "it": "Questo è il mio cellulare.",
+        "de": "Das ist mein Handy."
+      }
+    ]
+  },
+  {
+    "id": "indirizzi",
+    "it": "Indirizzi",
+    "de": "Adressen",
+    "words": [
+      "路",
+      "号",
+      "新",
+      "地址",
+      "省",
+      "市",
+      "区",
+      "街"
+    ],
+    "examples": [
+      {
+        "tokens": [
+          "这",
+          "是",
+          "我",
+          "的",
+          "新",
+          "地址"
+        ],
+        "it": "Questo è il mio nuovo indirizzo.",
+        "de": "Das ist meine neue Adresse."
+      },
+      {
+        "tokens": [
+          "你",
+          "的",
+          "地址",
+          "是",
+          "什么"
+        ],
+        "it": "Qual è il tuo indirizzo?",
+        "de": "Wie lautet deine Adresse?"
+      }
+    ]
+  },
+  {
+    "id": "messaggi",
+    "it": "Messaggi",
+    "de": "Nachrichten",
+    "words": [
+      "电子邮箱",
+      "发件人",
+      "收到",
+      "收件箱",
+      "发送",
+      "短信",
+      "退出"
+    ],
+    "examples": [
+      {
+        "tokens": [
+          "我",
+          "收到",
+          "短信"
+        ],
+        "it": "Ho ricevuto un SMS.",
+        "de": "Ich habe eine SMS bekommen."
+      },
+      {
+        "tokens": [
+          "我",
+          "给",
+          "你",
+          "发送",
+          "短信"
+        ],
+        "it": "Ti mando un SMS.",
+        "de": "Ich schicke dir eine SMS."
+      }
+    ]
+  }
+]

@@ -1078,5 +1078,269 @@
     "meaning": "athlete; sports player",
     "meaningDe": "Sportler; Sportlerin",
     "meaningIt": "atleta; sportivo; sportiva"
+  },
+  {
+    "id": 1000137,
+    "hanzi": "老",
+    "pinyin": "lǎo",
+    "meaning": "old",
+    "meaningDe": "alt",
+    "meaningIt": "anziano"
+  },
+  {
+    "id": 1000138,
+    "hanzi": "年轻",
+    "pinyin": "nián qīng",
+    "meaning": "young",
+    "meaningDe": "jung",
+    "meaningIt": "giovane"
+  },
+  {
+    "id": 1000139,
+    "hanzi": "漂亮",
+    "pinyin": "piào liang",
+    "meaning": "pretty",
+    "meaningDe": "hübsch",
+    "meaningIt": "bella; bello"
+  },
+  {
+    "id": 1000140,
+    "hanzi": "矮",
+    "pinyin": "ǎi",
+    "meaning": "short in stature",
+    "meaningDe": "klein (von Wuchs)",
+    "meaningIt": "basso di statura"
+  },
+  {
+    "id": 1000141,
+    "hanzi": "头发",
+    "pinyin": "tóu fa",
+    "meaning": "hair",
+    "meaningDe": "Haare",
+    "meaningIt": "capelli"
+  },
+  {
+    "id": 1000142,
+    "hanzi": "长",
+    "pinyin": "cháng",
+    "meaning": "long",
+    "meaningDe": "lang",
+    "meaningIt": "lungo"
+  },
+  {
+    "id": 1000143,
+    "hanzi": "短",
+    "pinyin": "duǎn",
+    "meaning": "short",
+    "meaningDe": "kurz",
+    "meaningIt": "corto"
+  },
+  {
+    "id": 1000144,
+    "hanzi": "个子",
+    "pinyin": "gè zi",
+    "meaning": "stature",
+    "meaningDe": "Körpergröße",
+    "meaningIt": "statura"
+  },
+  {
+    "id": 1000145,
+    "hanzi": "电话",
+    "pinyin": "diàn huà",
+    "meaning": "telephone",
+    "meaningDe": "Telefon",
+    "meaningIt": "telefono"
+  },
+  {
+    "id": 1000146,
+    "hanzi": "号码",
+    "pinyin": "hào mǎ",
+    "meaning": "number; code",
+    "meaningDe": "Nummer; Code",
+    "meaningIt": "numero; codice"
+  },
+  {
+    "id": 1000147,
+    "hanzi": "手机",
+    "pinyin": "shǒu jī",
+    "meaning": "mobile phone",
+    "meaningDe": "Handy",
+    "meaningIt": "cellulare"
+  },
+  {
+    "id": 1000148,
+    "hanzi": "多少",
+    "pinyin": "duō shao",
+    "meaning": "how much; how many",
+    "meaningDe": "wie viel; wie viele",
+    "meaningIt": "quanto; quanti"
+  },
+  {
+    "id": 1000149,
+    "hanzi": "公园",
+    "pinyin": "gōng yuán",
+    "meaning": "park",
+    "meaningDe": "Park",
+    "meaningIt": "parco"
+  },
+  {
+    "id": 1000150,
+    "hanzi": "路",
+    "pinyin": "lù",
+    "meaning": "road; way",
+    "meaningDe": "Straße; Weg",
+    "meaningIt": "strada; via"
+  },
+  {
+    "id": 1000151,
+    "hanzi": "号",
+    "pinyin": "hào",
+    "meaning": "number; day of month",
+    "meaningDe": "Nummer; Kalendertag",
+    "meaningIt": "numero; giorno del mese"
+  },
+  {
+    "id": 1000152,
+    "hanzi": "新",
+    "pinyin": "xīn",
+    "meaning": "new",
+    "meaningDe": "neu",
+    "meaningIt": "nuovo"
+  },
+  {
+    "id": 1000153,
+    "hanzi": "地址",
+    "pinyin": "dì zhǐ",
+    "meaning": "address",
+    "meaningDe": "Adresse",
+    "meaningIt": "indirizzo"
+  },
+  {
+    "id": 1000154,
+    "hanzi": "大学",
+    "pinyin": "dà xué",
+    "meaning": "university",
+    "meaningDe": "Universität",
+    "meaningIt": "università"
+  },
+  {
+    "id": 1000155,
+    "hanzi": "公寓",
+    "pinyin": "gōng yù",
+    "meaning": "apartment",
+    "meaningDe": "Wohnung; Wohnhaus",
+    "meaningIt": "appartamento; condominio"
+  },
+  {
+    "id": 1000156,
+    "hanzi": "房间",
+    "pinyin": "fáng jiān",
+    "meaning": "room",
+    "meaningDe": "Zimmer",
+    "meaningIt": "stanza"
+  },
+  {
+    "id": 1000157,
+    "hanzi": "可以",
+    "pinyin": "kě yǐ",
+    "meaning": "can; may",
+    "meaningDe": "können; dürfen",
+    "meaningIt": "potere"
+  },
+  {
+    "id": 1000158,
+    "hanzi": "给",
+    "pinyin": "gěi",
+    "meaning": "give; for",
+    "meaningDe": "geben; für",
+    "meaningIt": "dare; per"
+  },
+  {
+    "id": 1000159,
+    "hanzi": "打电话",
+    "pinyin": "dǎ diàn huà",
+    "meaning": "make a phone call",
+    "meaningDe": "telefonieren",
+    "meaningIt": "telefonare"
+  },
+  {
+    "id": 1000160,
+    "hanzi": "发件人",
+    "pinyin": "fā jiàn rén",
+    "meaning": "sender",
+    "meaningDe": "Absender; Absenderin",
+    "meaningIt": "mittente"
+  },
+  {
+    "id": 1000161,
+    "hanzi": "收到",
+    "pinyin": "shōu dào",
+    "meaning": "receive",
+    "meaningDe": "empfangen; erhalten",
+    "meaningIt": "ricevere"
+  },
+  {
+    "id": 1000162,
+    "hanzi": "收件箱",
+    "pinyin": "shōu jiàn xiāng",
+    "meaning": "inbox",
+    "meaningDe": "Posteingang",
+    "meaningIt": "posta in arrivo"
+  },
+  {
+    "id": 1000163,
+    "hanzi": "发送",
+    "pinyin": "fā sòng",
+    "meaning": "send",
+    "meaningDe": "senden",
+    "meaningIt": "inviare"
+  },
+  {
+    "id": 1000164,
+    "hanzi": "短信",
+    "pinyin": "duǎn xìn",
+    "meaning": "text message",
+    "meaningDe": "Kurznachricht; SMS",
+    "meaningIt": "SMS; messaggio di testo"
+  },
+  {
+    "id": 1000165,
+    "hanzi": "退出",
+    "pinyin": "tuì chū",
+    "meaning": "log out; exit",
+    "meaningDe": "sich abmelden; austreten",
+    "meaningIt": "disconnettersi; uscire"
+  },
+  {
+    "id": 1000166,
+    "hanzi": "省",
+    "pinyin": "shěng",
+    "meaning": "province",
+    "meaningDe": "Provinz",
+    "meaningIt": "provincia"
+  },
+  {
+    "id": 1000167,
+    "hanzi": "市",
+    "pinyin": "shì",
+    "meaning": "city",
+    "meaningDe": "Stadt",
+    "meaningIt": "città"
+  },
+  {
+    "id": 1000168,
+    "hanzi": "区",
+    "pinyin": "qū",
+    "meaning": "district",
+    "meaningDe": "Bezirk",
+    "meaningIt": "distretto"
+  },
+  {
+    "id": 1000169,
+    "hanzi": "街",
+    "pinyin": "jiē",
+    "meaning": "street",
+    "meaningDe": "Straße",
+    "meaningIt": "via; strada"
   }
 ]

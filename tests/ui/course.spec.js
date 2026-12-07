@@ -1,0 +1,74 @@
+import {test,expect} from '@playwright/test';
+
+test('first lesson resumes, checks real strokes, retries an error and unlocks the next lesson',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  await expect(page.locator('.hop-unit')).toHaveCount(12);
+  await expect(page.locator('[data-lesson]:enabled')).toHaveCount(1);
+  await page.locator('#hop-continue').click();
+  const active=()=>page.evaluate(()=>{
+    const run=JSON.parse(localStorage.getItem('lanterna')).course.run;
+    return run.exercises[run.queue[0]];
+  });
+  async function drawWord(hanzi){
+    for(const char of hanzi){
+      const grid=page.locator('#hop-writing svg');
+      await grid.scrollIntoViewIfNeeded();
+      const medians=await page.evaluate(async char=>(await(await fetch('/data/strokes/'+char+'.json')).json()).medians,char);
+      await page.waitForTimeout(100);
+      const box=await grid.boundingBox();
+      const scale=(box.width-30)/1024;
+      for(const stroke of medians){
+        for(const [i,[x,y]] of stroke.entries()){
+          await page.mouse.move(box.x+15+x*scale,box.y+15+(900-y)*scale);
+          if(!i)await page.mouse.down();
+        }
+        await page.mouse.up();
+        await page.waitForTimeout(100);
+      }
+    }
+  }
+  await drawWord((await active()).hanzi);
+  await expect(page.locator('#hop-feedback')).toHaveText('Esatto!');
+  await page.locator('#hop-next').click();
+  let item=await active();
+  await page.locator('[data-answer]').nth(item.choices.findIndex(x=>x!==item.answer)).click();
+  await expect(page.locator('#hop-feedback')).toContainText('fine sessione');
+  await page.locator('#hop-next').click();
+  await page.reload();await page.locator('#hop-continue').click();
+  await expect(page.locator('progress')).toHaveAttribute('value','1');
+  for(let i=0;i<7;i++){
+    item=await active();
+    if(item.choices)await page.locator('[data-answer]').nth(item.choices.indexOf(item.answer)).click();
+    else await drawWord(item.hanzi);
+    await expect(page.locator('#hop-feedback')).toHaveText('Esatto!');
+    await page.locator('#hop-next').click();
+  }
+  await expect(page.locator('h1')).toHaveText('Sessione completata!');
+  await page.locator('#hop-done').click();
+  await expect(page.locator('[data-lesson]:enabled')).toHaveCount(2);
+  await expect(page.locator('.hop-stats')).toContainText('20 XP');
+  await expect(page.locator('.hop-stats')).toContainText('1 giorno');
+  await page.screenshot({path:'screenshots/hanzihop.png'});
+});
+
+test('sentence exercise accepts tile order and renders a blank without exposing the answer',async({page})=>{
+  await page.goto('/');
+  await expect(page.locator('.hop-unit')).toHaveCount(12);
+  await page.evaluate(()=>{
+    const s=JSON.parse(localStorage.getItem('lanterna'));
+    for(let i=1;i<=6;i++)s.course.completed['saluti-words-'+i]=true;
+    localStorage.setItem('lanterna',JSON.stringify(s));
+  });
+  await page.reload();await page.locator('#hop-continue').click();
+  await expect(page.locator('.hop-prompt')).toContainText('____');
+  const current=()=>page.evaluate(()=>{const run=JSON.parse(localStorage.getItem('lanterna')).course.run;return run.exercises[run.queue[0]];});
+  let item=await current();
+  await page.locator('[data-answer]').nth(item.choices.indexOf(item.answer)).click();
+  await page.locator('#hop-next').click();
+  item=await current();
+  for(let i=0;i<item.tiles.length;i++)await page.locator('#hop-tiles [data-tile="'+i+'"]').click();
+  await page.locator('#hop-check').click();
+  await expect(page.locator('#hop-feedback')).toHaveText('Esatto!');
+});
+

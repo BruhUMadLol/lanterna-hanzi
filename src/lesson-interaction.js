@@ -9,7 +9,7 @@ export function bao(pose, text) {
   return `<div class="bao-coach"><span class="bao-pose bao-${pose}" aria-hidden="true"></span><span class="bao-speech">${text}</span></div>`;
 }
 
-const clips=['confirmation_001.ogg','confirmation_004.ogg'];
+const clips=['correct-chime.mp3','confirmation_004.ogg'];
 let feedbackSounds;
 export function unlockFeedbackAudio() {
   feedbackSounds??=clips.map(file=>{

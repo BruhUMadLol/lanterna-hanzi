@@ -66,17 +66,6 @@
   .game-playing .game-hud {margin-bottom:10px}
   .game-playing .section-head {margin:8px 0}
 }
-@media (max-width:700px) {
-  .hop-reminder-switch {gap:10px}
-}
-.hop-reminder-switch {display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
-.hop-reminder-switch #hop-reminder-toggle {
-  appearance:none;flex:none;margin:0;padding:0;width:42px;height:24px;min-height:0;
-  border:1px solid #acbbae;background:#dce4dd;border-radius:20px;position:relative;
-}
-#hop-reminder-toggle::before {content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:white;box-shadow:0 1px 3px #16281755;transition:transform .18s ease}
-#hop-reminder-toggle:checked {background:#387d2a;border-color:#387d2a}
-#hop-reminder-toggle:checked::before {transform:translateX(18px)}
 .course-open .hop-success {display:grid;align-items:center;text-align:center;padding-top:22px}
 .hop-summary {width:min(100%,440px);margin:auto}
 .hop-success .hop-streak-renewal {display:grid;grid-template-columns:1fr;justify-items:center;gap:6px;margin:12px auto 18px;padding:0;background:transparent;border-radius:0;text-align:center}
@@ -85,3 +74,24 @@
 .hop-success .hop-week {width:min(100%,360px);margin:10px 0 0}
 .hop-accuracy {font-weight:700;color:var(--accent)}
 .hop-back {display:block;margin:auto;background:transparent}
+.hop-reminder-panel .hop-reminder-switch {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:48px;width:100%;margin:0;padding:5px 0 7px;background:transparent;
+  border-radius:0;border-bottom:1px solid var(--line);font-size:15px;text-align:start
+}
+.hop-reminder-panel .hop-switch-track {
+  display:block;position:relative;flex:0 0 38px;width:38px;height:22px;border-radius:20px;background:#d3dcd4;
+}
+.hop-reminder-panel .hop-switch-track::before {
+  content:"";position:absolute;inset:3px auto auto 3px;width:16px;height:16px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px #16281740;transition:transform .18s ease
+}
+.hop-reminder-panel .hop-reminder-switch[aria-checked=true] .hop-switch-track {background:#387d2a}
+.hop-reminder-panel .hop-reminder-switch[aria-checked=true] .hop-switch-track::before {transform:translateX(16px)}
+.hop-reminder-panel .hop-time {
+  display:grid;grid-template-columns:1fr minmax(96px,auto);align-items:center;gap:9px;margin:8px 0 0;font-size:14px
+}
+.hop-reminder-panel .hop-time input {width:106px;max-width:100%;min-height:40px;padding:5px 8px;text-align:center}
+.hop-reminder-panel #hop-reminder-status:empty {display:none}
+.hop-reminder-panel>p {margin:8px 0 0}
+@media(prefers-reduced-motion:reduce){.hop-reminder-panel .hop-switch-track::before{transition:none}}

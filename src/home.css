@@ -174,3 +174,50 @@
 .compact-path .hop-node:disabled .hop-art {filter:saturate(.55)}
 .path-resume .hop-art {width:17px;height:17px}
 .hop-summary p .hop-art {width:22px;height:22px}
+#app[data-view=home] {
+  --night-ink:#fff5df;
+  --night-muted:#c4d9d0;
+  background:radial-gradient(ellipse at 50% 140px,#253f39 0,#182d2b 25rem,#102120 49rem);
+  min-height:100dvh;
+  color:var(--night-ink);
+}
+#app[data-view=home] .path-top .hop-stats>* {color:var(--night-ink)}
+#app[data-view=home] .path-top .hop-stats button:focus-visible,
+#app[data-view=home] .path-top .hop-stats button:hover {background:#344e45}
+#app[data-view=home] .path-resume {background:#2b463d;color:#eef6e6;box-shadow:0 3px #0f201e}
+#app[data-view=home] .compact-unit h2 {
+  background:#a8d882;color:#142c1e;box-shadow:0 5px #5e8c47;
+  padding:15px 18px;font-weight:850
+}
+#app[data-view=home] .compact-unit:nth-of-type(3n) h2 {background:#f0c77c;box-shadow:0 5px #a57735}
+#app[data-view=home] .compact-unit:nth-of-type(4n) h2 {background:#83ccc1;box-shadow:0 5px #477f77}
+#app[data-view=home] .compact-unit h2 small {color:#284b31}
+#app[data-view=home] .compact-unit li>span {color:var(--night-ink)}
+#app[data-view=home] .compact-unit ol {position:relative;margin:23px 0 0}
+#app[data-view=home] .compact-unit ol::after {
+  content:"";pointer-events:none;position:absolute;inset:8px 0 8px auto;width:clamp(50px,18vw,102px);
+  height:clamp(50px,18vw,102px);
+  background:url('/bao-poses.png') no-repeat 0 0 / 200% 200%;
+  opacity:.75
+}
+#app[data-view=home] .compact-unit:nth-of-type(even) ol::after {inset:125px auto auto 0;background-position:right bottom}
+#app[data-view=home] .compact-unit li {z-index:1;margin:7px auto 13px}
+#app[data-view=home] .compact-unit .hop-node {
+  width:clamp(72px,23vw,100px);height:clamp(72px,23vw,100px);
+  background:url('/roadmap-buttons.png') no-repeat right top / 200% 200%;
+  box-shadow:none;border:0;border-radius:20%;transform:none;
+}
+#app[data-view=home] .compact-unit .hop-node.current {background-position:left top}
+#app[data-view=home] .compact-unit .hop-node.done {background-position:left bottom}
+#app[data-view=home] .compact-unit .hop-node:disabled {background-position:right top;color:#dce7dc}
+#app[data-view=home] .compact-unit .hop-node:not(:disabled):active {transform:translateY(4px) scale(.96)}
+#app[data-view=home] .compact-unit .hop-node .hop-art {width:32px;height:32px}
+#app[data-view=home] .compact-unit .hop-node.done svg {color:#4d3610}
+#app[data-view=home] .path-endless p {color:var(--night-muted)}
+#app[data-view=home] aside {background:#142724;border-color:#345048}
+#app[data-view=home] aside .brand,#app[data-view=home] aside .sidebar-caption,#app[data-view=home] aside nav button {color:var(--night-ink)}
+#app[data-view=home] aside nav button.selected {background:#30483e}
+@media (max-width:700px) {
+  #app[data-view=home] aside nav button.selected {background:transparent}
+  #app[data-view=home] aside nav button.selected::before {background:#30483e}
+}

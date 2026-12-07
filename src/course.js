@@ -266,20 +266,21 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
   function reminderSettings() {
     const panel=document.createElement('article');
     panel.className='panel';
-    panel.innerHTML=`<h2>${local('Promemoria streak','Serienerinnerungen')}</h2>${nativeReminders()?'<label class="hop-reminder-switch"><input id="hop-reminder-toggle" type="checkbox" role="switch"> '+local('Attiva notifiche','Benachrichtigungen aktivieren')+'</label>'+progress.reminders.times.map((time,i)=>`<label class="hop-time">${local('Avviso','Erinnerung')} ${i+1} <input type="time" value="${time}" data-time="${i}"></label>`).join(''):'<p>'+local('Disponibili nell’app Android.','In der Android-App verfügbar.')+'</p>'}<p id="hop-reminder-status" role="status"></p>`;
-    content().prepend(panel);
-    if(!nativeReminders())return;
+    const native=nativeReminders();
+    panel.classList.add('hop-reminder-panel');
+    panel.innerHTML=`<h2>${local('Promemoria streak','Serienerinnerungen')}</h2><button class="hop-reminder-switch" id="hop-reminder-toggle" type="button" role="switch" aria-checked="${native&&progress.reminders.enabled}" ${native?'':'disabled'}><span>${local('Notifiche','Benachrichtigungen')}</span><i class="hop-switch-track" aria-hidden="true"></i></button>${native?progress.reminders.times.map((time,i)=>`<label class="hop-time"><span>${local('Avviso','Erinnerung')} ${i+1}</span><input type="time" value="${time}" data-time="${i}"></label>`).join(''):'<p>'+local('Disponibili nell’app Android.','In der Android-App verfügbar.')+'</p>'}<p id="hop-reminder-status" role="status"></p>`;
+    content().querySelector('.intro').after(panel);
+    if(!native)return;
     const toggle=panel.querySelector('#hop-reminder-toggle');
     const status=panel.querySelector('#hop-reminder-status');
-    toggle.checked=progress.reminders.enabled;
     const report=success=>{status.textContent=success?'':local('Controlla le autorizzazioni e le notifiche nelle impostazioni Android.','Prüfe die Benachrichtigungen und Berechtigungen in den Android-Einstellungen.');};
-    toggle.onchange=async()=>{
+    toggle.onclick=async()=>{
       toggle.disabled=true;
       try{
-        const enabled=toggle.checked;
+        const enabled=!progress.reminders.enabled;
         progress.reminders.enabled=enabled && await notificationPermission(true);
-        toggle.checked=progress.reminders.enabled;
-        persist();const scheduled=await refresh();report((!enabled||toggle.checked)&&scheduled);
+        toggle.setAttribute('aria-checked',String(progress.reminders.enabled));
+        persist();const scheduled=await refresh();report((!enabled||progress.reminders.enabled)&&scheduled);
       }catch{report(false);}finally{toggle.disabled=false;}
     };
     panel.querySelectorAll('[data-time]').forEach(input=>input.onchange=async()=>{
@@ -289,7 +290,7 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
       }
       progress.reminders.times[index]=input.value;persist();report(await refresh());
     });
-    if(toggle.checked)notificationPermission().then(report).catch(()=>report(false));
+    if(progress.reminders.enabled)notificationPermission().then(report).catch(()=>report(false));
   }
 
   return {home,exercise,rewards,review,close,sync,reminderSettings};

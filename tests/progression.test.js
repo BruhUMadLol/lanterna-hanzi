@@ -68,3 +68,14 @@ test('memory writing inserts a guided pass when the old session has no trace pro
  assert.deepEqual(run.queue,[0]);
  assert.deepEqual(run.traced,['你好']);
 });
+
+test('lesson accuracy counts each missed exercise only once, including a corrected stroke',async()=>{
+ const {lessonStats,countStrokeMistake}=await import('../src/progression.js');
+ const run=makeRun('test','path',[{kind:'trace',hanzi:'你'},{kind:'meaning',hanzi:'好'}]);
+ run.elapsedMs=8230;
+ countStrokeMistake(run);countStrokeMistake(run);
+ markAnswer(run,false,true);
+ markAnswer(run,true);
+ markAnswer(run,true);
+ assert.deepEqual(lessonStats(run),{accuracy:50,elapsedMs:8230,total:2});
+});

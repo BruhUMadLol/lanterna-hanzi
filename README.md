@@ -25,6 +25,7 @@ Eine Android-App zum Lernen chinesischer Schriftzeichen und Wörter mit Lernpfad
 - **Übungsrunden:** Der ausgewählte Stapel wird einmal zufällig gemischt. Jede Karte hat eine feste Position im Durchgang. Zurück/Weiter bleiben beim Schreiben sichtbar; übersprungene Wörter bleiben offen. Erst wenn alle Wörter vollständig geschrieben sind, beginnt auf Wunsch eine neue Runde.
 - **Fortschritt:** Reihenfolge, Position und abgeschlossene Zeichen werden für jede Sammlung lokal gespeichert.
 - **Mandarin-Audio:** ganze Wörter über die Sprachausgabe des Geräts.
+- **Rückmeldetöne:** Diese öffentliche Version enthält die CC0-Töne von Kenney. [Quellen und Lizenz](THIRD_PARTY_NOTICES.md#audio).
 - **Offline:** Wortschatz und Strichdaten sind enthalten. Für Offline-Audio muss eine passende chinesische Stimme auf dem Gerät installiert sein.
 
 ### Laternenspiel

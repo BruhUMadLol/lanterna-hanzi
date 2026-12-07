@@ -63,13 +63,30 @@ export function buildPath(units) {
 }
 
 export function makeRun(id,kind,exercises,deckId) {
-  return {id,kind,deckId,exercises,queue:exercises.map((_,i)=>i),total:exercises.length,traced:[],errors:0,strokeMistakes:{}};
+  return {id,kind,deckId,exercises,queue:exercises.map((_,i)=>i),total:exercises.length,traced:[],errors:0,strokeMistakes:{},missedItems:[],elapsedMs:0};
+}
+
+function markMiss(run,index) {
+  if(!run.missedItems){
+    run.legacyErrors=run.errors??0;
+    run.missedItems=[];
+  }
+  if(!run.missedItems.includes(index))run.missedItems.push(index);
+}
+
+export function lessonStats(run) {
+  const total=run.total;
+  const missed=Math.min(total,(run.missedItems?.length??0)+(run.legacyErrors??(run.missedItems?0:run.errors??0)));
+  const elapsedMs=Math.max(0,run.elapsedMs??0);
+  return {accuracy:total?Math.round((total-missed)/total*100):100,elapsedMs,total};
 }
 
 export function markAnswer(run, correct, alreadyCounted=false) {
   const index = run.queue.shift();
+  run.combo=correct?(run.combo??0)+1:0;
   if(correct&&run.exercises[index].kind==='trace')run.traced=[...new Set([...(run.traced??[]),run.exercises[index].hanzi])];
   if(!correct){
+    markMiss(run,index);
     if(!alreadyCounted)run.errors=(run.errors??0)+1;
     delete run.strokeMistakes?.[index];
   }
@@ -89,6 +106,7 @@ export function requireTracing(run) {
 
 export function countStrokeMistake(run) {
   const index=run.queue[0];
+  markMiss(run,index);
   run.strokeMistakes??={};
   run.strokeMistakes[index]=(run.strokeMistakes[index]??0)+1;
   run.errors=(run.errors??0)+1;

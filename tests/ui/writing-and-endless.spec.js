@@ -2,13 +2,13 @@ import {test,expect} from '@playwright/test';
 
 test('five wrong strokes trigger a demonstration and mark the completed run imperfect',async({page})=>{
   await page.goto('/');
-  await expect(page.locator('#hop-continue')).toBeVisible();
+  await expect(page.locator('.hop-node.current')).toBeVisible();
   await page.evaluate(()=>{
     const state=JSON.parse(localStorage.getItem('lanterna'));
     state.course.run={id:'review',kind:'review',deckId:'first',exercises:[{kind:'trace',hanzi:'一'}],queue:[0],total:1};
     localStorage.setItem('lanterna',JSON.stringify(state));
   });
-  await page.reload();await page.locator('#hop-continue').click();
+  await page.reload();await page.locator('.hop-node.current').click();
   const grid=page.locator('#hop-writing svg');
   await expect(grid).toBeVisible();
   await page.waitForTimeout(140);
@@ -52,7 +52,7 @@ test('infinite mode unlocks only after the roadmap and starts a mixed round',asy
 });
 
 test('word hints close outside and after a few seconds',async({page})=>{
-  await page.goto('/');await page.locator('#hop-continue').click();
+  await page.goto('/');await page.locator('.hop-node.current').click();
   const hint=page.locator('.word-hint');
   await hint.locator('summary').click();
   await expect(hint).toHaveAttribute('open','');

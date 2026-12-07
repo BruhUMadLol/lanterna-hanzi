@@ -3,7 +3,7 @@ import {test,expect} from '@playwright/test';
 test('compact course keeps the action visible and updates progress immediately',async({page})=>{
   await page.setViewportSize({width:320,height:568});
   await page.goto('/');
-  await page.locator('#hop-continue').click();
+  await page.locator('.hop-node.current').click();
   await expect(page.locator('nav')).toBeHidden();
   await page.locator('.word-hint summary').click();
   await expect(page.locator('.word-hint-card')).toContainText('nǐ hǎo');

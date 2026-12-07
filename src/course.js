@@ -3,7 +3,8 @@ import {icon} from './ui.js';
 import {streakBadge,streakTiers} from './streak-badges.js';
 import HanziWriter from 'hanzi-writer';
 import {meaningFor} from './collections.js';
-import {buildPath,countStrokeMistake,day,finish,freshProgress,makeRun,markAnswer,reconcileDay,requireTracing,shuffle} from './progression.js';
+import {buildPath,countStrokeMistake,day,finish,freshProgress,lessonStats,makeRun,markAnswer,reconcileDay,requireTracing,shuffle} from './progression.js';
+import {lessonResults} from './lesson-results.js';
 import {nativeReminders,notificationPermission,refreshReminders,reminderEvents} from './reminders.js';
 
 export function setupCourse({units,words,state,persist,language,escape,navigate,speak}) {
@@ -15,10 +16,19 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
   const today = ()=>day(new Date());
   const content = ()=>document.querySelector('#content');
   const current = ()=>lessons.find(lesson=>!progress.completed[lesson.id]);
-  let writer, epoch=0, result=null, clearHints=()=>{};
+  let writer, epoch=0, result=null, clearHints=()=>{}, clearResultAudio=()=>{}, activeSince=null;
   const refresh = ()=>refreshReminders(()=>progress,language);
   let observedDay=today();
-  function close() {clearHints();epoch++;writer?.cancelQuiz();writer=null;content()?.closest('#app')?.classList.remove('course-open');}
+  function recordElapsed() {
+    if(activeSince===null)return;
+    const elapsed=Math.max(0,performance.now()-activeSince);
+    activeSince=null;
+    if(progress.run){progress.run.elapsedMs=(progress.run.elapsedMs??0)+elapsed;persist();}
+  }
+  function close() {
+    recordElapsed();clearHints();clearResultAudio();clearResultAudio=()=>{};
+    epoch++;writer?.cancelQuiz();writer=null;content()?.closest('#app')?.classList.remove('course-open');
+  }
   function sync() {
     const changed=observedDay!==today();
     observedDay=today();
@@ -29,7 +39,12 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
     refresh();
   }
   reminderEvents(sync,()=>navigate('home'));
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){recordElapsed();clearResultAudio();return;}
+    if(progress.run&&content()?.closest('#app')?.classList.contains('course-open'))activeSince=performance.now();
+    sync();
+  });
+  window.addEventListener('pagehide',recordElapsed);
   setInterval(()=>{if(!document.hidden&&observedDay!==today())sync();},30000);
 
   function localized(record) {return escape(record[language()]);}
@@ -43,9 +58,18 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
     content().innerHTML=homeMarkup({path,next,progress,local,localized,escape,dailyLabel});
     content().querySelector('#hop-rewards').onclick=()=>navigate('rewards');
     content().querySelector('#hop-streak').onclick=()=>{navigate('rewards');document.querySelector('#hop-streak-gallery').focus();};
-    content().querySelector('#hop-continue').onclick=()=>progress.run?navigate('course'):next?start(next):startInfinite();
-    content().querySelector('#hop-infinite').onclick=startInfinite;
-    content().querySelectorAll('[data-lesson]:enabled').forEach(button=>button.onclick=()=>start(lessons.find(x=>x.id===button.dataset.lesson)));
+    content().querySelector('#hop-xp').onclick=()=>{navigate('rewards');document.querySelector('#hop-level-title').focus();};
+    content().querySelector('#hop-infinite').onclick=()=>progress.run?navigate('course'):startInfinite();
+    content().querySelectorAll('[data-lesson]:enabled').forEach(button=>button.onclick=()=>{
+      if(button.classList.contains('current')&&progress.run){navigate('course');return;}
+      start(lessons.find(x=>x.id===button.dataset.lesson));
+    });
+    const activeNode=content().querySelector('[aria-current="step"]');
+    requestAnimationFrame(()=>{
+      if(activeNode?.isConnected&&activeNode.getBoundingClientRect().bottom>window.innerHeight-64){
+        activeNode.scrollIntoView({block:'center'});
+      }
+    });
   }
 
   function wordExercise(hanzi,kind,pool) {
@@ -114,14 +138,16 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
     content().closest('#app').classList.add('course-open');
     if(result){
       const earned=result;result=null;
-      const accuracy=earned.errors?local(`Errori: ${earned.errors}`,`Fehler: ${earned.errors}`):local('Lezione perfetta','Perfekte Lektion');
-      content().innerHTML=`<section class="hop-exercise hop-success"><div class="hop-summary"><h1>${local('Sessione completata!','Übung abgeschlossen!')}</h1>${earned.daily?streakCelebration(progress,today(),language()):''}<p>+${earned.xp} XP · +${earned.gems} ${icon('rewards')}</p><p class="hop-accuracy">${accuracy}</p></div><div class="hop-lesson-footer">${earned.infinite?`<button id="hop-again" class="hop-primary">${local('Nuovo giro','Neue Runde')}</button>`:''}<button id="hop-done" class="${earned.infinite?'hop-back':'hop-primary'}">${local('Vai al percorso','Zum Lernpfad')}</button></div></section>`;
+      content().innerHTML=`<section class="hop-exercise hop-success"><div class="hop-summary"><h1>${local('Sessione completata!','Übung abgeschlossen!')}</h1>${lessonResults(earned,local,escape)}<p class="hop-result-gems">+${earned.gems} ${icon('rewards')}</p>${earned.daily?streakCelebration(progress,today(),language()):''}</div><div class="hop-lesson-footer">${earned.infinite?`<button id="hop-again" class="hop-primary">${local('Nuovo giro','Neue Runde')}</button>`:''}<button id="hop-done" class="${earned.infinite?'hop-back':'hop-primary'}">${local('Vai al percorso','Zum Lernpfad')}</button></div></section>`;
+      clearResultAudio=playResultReveals(content().querySelectorAll('.hop-result-card'));
       const again=content().querySelector('#hop-again');
       if(again)again.onclick=startInfinite;
       content().querySelector('#hop-done').onclick=()=>navigate('home');return;
     }
     const run=progress.run;
     if(!run){navigate('home');return;}
+    run.combo??=progress.answerCombo??0;
+    if(!document.hidden)activeSince=performance.now();
     requireTracing(run);
     persist();
     const item=run.exercises[run.queue[0]];
@@ -170,8 +196,15 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
         screen.querySelector('.hop-progress').style.setProperty('--progress',value/run.total*100+'%');
         screen.querySelector('progress').value=value;
         el('hop-progress-count').textContent=value+'/'+run.total;
-        playFeedback(value===run.total);
-      }
+        const combo=(run.combo??0)+1;
+        if(combo%5===0){
+          const label=screen.querySelector('#hop-progress-count');
+          label.classList.add('hop-combo');
+          label.textContent=combo+'×';
+          label.setAttribute('aria-label',local(`${combo} risposte giuste di fila`,`${combo} richtige Antworten in Folge`));
+          playFeedback(combo%10===0?'combo10':'combo5');
+        }else playFeedback('correct');
+      }else if(showSolution||demonstrated)playFeedback('wrong');
       screen.querySelector('.bao-pose').className='bao-pose bao-'+(correct?'happy':'retry');
       if(el('hop-skip'))el('hop-skip').hidden=true;
       if(el('hop-check'))el('hop-check').hidden=true;
@@ -182,7 +215,13 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
       el('hop-next').hidden=false;
       el('hop-next').onclick=()=>{
         markAnswer(run,correct,demonstrated);
-        if(!run.queue.length){result={...finish(progress,today()),errors:run.errors??0,infinite:run.kind==='infinite'};refresh();}
+        progress.answerCombo=run.combo;
+        if(!run.queue.length){
+          recordElapsed();
+          progress.sessionsFinished=(progress.sessionsFinished??0)+1;
+          result={...finish(progress,today()),...lessonStats(run),errors:run.errors??0,infinite:run.kind==='infinite',sessionNumber:progress.sessionsFinished};
+          refresh();
+        }
         persist();exercise();window.scrollTo(0,0);
       };
       el('hop-next').focus({preventScroll:true});
@@ -251,7 +290,10 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
   function rewards() {
     document.documentElement.dataset.hanziTheme=progress.theme;
     const names={green:local('Verde mela','Apfelgrün'),jade:local('Giada','Jade'),coral:local('Corallo','Koralle')};
-    content().innerHTML=`<section class="hop-home"><h1>${local('Premi','Belohnungen')}</h1><p>${icon('rewards')} ${progress.gems} · ${progress.xp} XP · ${local('Livello','Stufe')} ${1+Math.floor(progress.xp/100)}</p>
+    const level=1+Math.floor(progress.xp/100);
+    const levelProgress=progress.xp%100;
+    content().innerHTML=`<section class="hop-home"><h1>${local('Premi','Belohnungen')}</h1><p>${icon('rewards')} ${progress.gems}</p>
+     <section class="hop-level"><h2 id="hop-level-title" tabindex="-1">${icon('xp')} ${local('Livello','Stufe')} ${level}</h2><progress max="100" value="${levelProgress}" aria-label="${local('XP verso il prossimo livello','EP bis zur nächsten Stufe')}"></progress><p>${levelProgress}/100 XP · ${local('Totale','Gesamt')} ${progress.xp} XP</p></section>
      <section class="streak-gallery" aria-labelledby="hop-streak-gallery"><h2 id="hop-streak-gallery" tabindex="-1">${local('Traguardi della streak','Meilensteine der Serie')}</h2>${streakWeekMarkup(progress,today(),language())}<ul>${streakTiers.map(days=>`<li class="${progress.streak>=days?'reached':''}">${streakBadge(days,progress.streak<days)}<strong>${days} ${days===1?local('giorno','Tag'):local('giorni','Tage')}</strong><small>${progress.streak>=days?local('Raggiunto','Erreicht'):local('Da raggiungere','Noch offen')}</small></li>`).join('')}</ul></section>
      ${Object.entries(names).map(([id,name])=>`<button class="hop-choice" data-theme-buy="${id}" ${id===progress.theme||(!progress.owned.includes(id)&&progress.gems<100)?'disabled':''}>${name} · ${id===progress.theme?local('Attivo','Aktiv'):progress.owned.includes(id)?local('Usa','Verwenden'):'100 '+icon('rewards')}</button>`).join('')}
      <button class="hop-choice" id="hop-freeze" ${progress.gems<50||progress.freezes>=2?'disabled':''}>${local('Protezione streak','Serienschutz')} · ${progress.freezes}/2 · 50 ${icon('rewards')}</button></section>`;
@@ -295,6 +337,6 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
 
   return {home,exercise,rewards,review,close,sync,reminderSettings};
 }
-import {audioButton,bao,dismissWordHints,playFeedback,unlockFeedbackAudio,wordHint} from './lesson-interaction.js';
+import {audioButton,bao,dismissWordHints,playFeedback,playResultReveals,unlockFeedbackAudio,wordHint} from './lesson-interaction.js';
 import {streakCelebration,streakWeekMarkup} from './streak-celebration.js';
 import './lesson-interaction.css';

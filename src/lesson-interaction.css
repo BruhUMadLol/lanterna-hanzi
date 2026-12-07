@@ -25,7 +25,7 @@
 .word-hint-card {display:grid;gap:3px;position:absolute;z-index:16;top:calc(100% + 6px);left:0;padding:9px 12px;width:max-content;max-width:min(230px,75vw);font:500 14px/1.35 system-ui;color:#20331d;background:#fff;border:1px solid #cedecc;border-radius:12px;box-shadow:0 6px 20px #22412229;white-space:normal;text-align:start}
 .word-hint-card strong{color:var(--accent)}
 .hop-prompt .word-hint:last-child .word-hint-card{left:auto;right:0}
-.hop-lesson-footer {position:fixed;z-index:24;inset:auto 0 0;background:#f7faf4;border-top:1px solid var(--line);padding:8px max(16px,calc((100vw - 650px)/2)) calc(8px + env(safe-area-inset-bottom,0px));text-align:start}
+.hop-lesson-footer {position:fixed;z-index:24;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);padding:8px max(16px,calc((100vw - 650px)/2)) calc(8px + env(safe-area-inset-bottom,0px));text-align:start}
 .hop-lesson-footer .hop-primary {margin-bottom:5px}
 .hop-lesson-footer #hop-feedback{margin:0 0 6px}
 .hop-lesson-footer #hop-feedback:empty{display:none}
@@ -55,7 +55,7 @@
 .game-playing #lantern [data-game-hint] {touch-action:manipulation}
 .streak-gallery>ul.hop-week {grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .streak-gallery .hop-week>li {background:none;border:0;padding:2px}
-.hop-exercise-head {position:sticky;top:0;background:#f7faf4;z-index:18;padding-top:5px}
+.hop-exercise-head {position:sticky;top:0;background:#fff;z-index:18;padding-top:5px}
 .hop-exercise .bao-happy {animation:bao-bounce .35s ease-out}
 @keyframes bao-bounce{0%{transform:translateY(3px) scale(.93)}50%{transform:translateY(-5px) scale(1.05)}100%{transform:none}}
 .hop-prompt {position:relative}

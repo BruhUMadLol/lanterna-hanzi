@@ -19,9 +19,15 @@
   max-width:540px;
 }
 .path-top {
+  position:sticky;
+  top:0;
+  z-index:5;
   display:flex;
   align-items:center;
   gap:12px;
+  padding:calc(6px + env(safe-area-inset-top,0px)) 0 7px;
+  background:#fff;
+  border-bottom:1px solid var(--line);
 }
 .path-brand {
   width:44px;
@@ -175,24 +181,26 @@
 .path-resume .hop-art {width:17px;height:17px}
 .hop-summary p .hop-art {width:22px;height:22px}
 #app[data-view=home] {
-  --night-ink:#fff5df;
-  --night-muted:#c4d9d0;
-  background:radial-gradient(ellipse at 50% 140px,#253f39 0,#182d2b 25rem,#102120 49rem);
+  background:#fff;
   min-height:100dvh;
-  color:var(--night-ink);
 }
-#app[data-view=home] .path-top .hop-stats>* {color:var(--night-ink)}
 #app[data-view=home] .path-top .hop-stats button:focus-visible,
-#app[data-view=home] .path-top .hop-stats button:hover {background:#344e45}
-#app[data-view=home] .path-resume {background:#2b463d;color:#eef6e6;box-shadow:0 3px #0f201e}
+#app[data-view=home] .path-top .hop-stats button:hover {background:#eef3f1}
+#app[data-view=home] .path-resume {background:var(--hop);color:var(--hop-ink);box-shadow:0 3px var(--hop-shadow)}
+[data-unit-color=green] {--unit-face:#59c900;--unit-rim:#46a000}
+[data-unit-color=blue] {--unit-face:#01bffe;--unit-rim:#0082a1}
+[data-unit-color=yellow] {--unit-face:#fec200;--unit-rim:#ca8900}
+[data-unit-color=purple] {--unit-face:#9f3de8;--unit-rim:#6a1d9e;--unit-ink:#fff}
+[data-unit-color=orange] {--unit-face:#ff8501;--unit-rim:#c64c00}
+[data-unit-color=red] {--unit-face:#ff382e;--unit-rim:#b91723}
 #app[data-view=home] .compact-unit h2 {
-  background:#a8d882;color:#142c1e;box-shadow:0 5px #5e8c47;
+  background:var(--unit-face,var(--hop));
+  color:var(--unit-ink,#152019);
+  box-shadow:0 5px var(--unit-rim,var(--hop-shadow));
   padding:15px 18px;font-weight:850
 }
-#app[data-view=home] .compact-unit:nth-of-type(3n) h2 {background:#f0c77c;box-shadow:0 5px #a57735}
-#app[data-view=home] .compact-unit:nth-of-type(4n) h2 {background:#83ccc1;box-shadow:0 5px #477f77}
-#app[data-view=home] .compact-unit h2 small {color:#284b31}
-#app[data-view=home] .compact-unit li>span {color:var(--night-ink)}
+#app[data-view=home] .path-endless h2 {color:var(--hop-ink)}
+#app[data-view=home] .compact-unit h2 small {color:inherit}
 #app[data-view=home] .compact-unit ol {position:relative;margin:23px 0 0}
 #app[data-view=home] .compact-unit ol::after {
   content:"";pointer-events:none;position:absolute;inset:8px 0 8px auto;width:clamp(50px,18vw,102px);
@@ -203,21 +211,65 @@
 #app[data-view=home] .compact-unit:nth-of-type(even) ol::after {inset:125px auto auto 0;background-position:right bottom}
 #app[data-view=home] .compact-unit li {z-index:1;margin:7px auto 13px}
 #app[data-view=home] .compact-unit .hop-node {
-  width:clamp(72px,23vw,100px);height:clamp(72px,23vw,100px);
-  background:url('/roadmap-buttons.png') no-repeat right top / 200% 200%;
-  box-shadow:none;border:0;border-radius:20%;transform:none;
+  width:clamp(74px,22vw,96px);
+  height:auto;aspect-ratio:1.15;
+  padding:0;
+  display:grid;place-items:center;
+  background:transparent var(--unit-button) center / 100% 100% no-repeat;
+  box-shadow:none;
+  border:0;border-radius:50%;transform:none;
 }
-#app[data-view=home] .compact-unit .hop-node.current {background-position:left top}
-#app[data-view=home] .compact-unit .hop-node.done {background-position:left bottom}
-#app[data-view=home] .compact-unit .hop-node:disabled {background-position:right top;color:#dce7dc}
+#app[data-view=home] .compact-unit .hop-node:disabled {background-image:url('/roadmap/base-locked.png')}
+#app[data-view=home] .compact-unit .hop-node.current {box-shadow:none}
+.hop-node-glyph {
+  display:block;
+  width:36%;aspect-ratio:1;
+  object-fit:contain;
+  transform:translateY(-13%);
+  filter:drop-shadow(0 1px 1px #17272366);
+}
+.hop-node:disabled .hop-node-glyph {filter:brightness(.58) sepia(.35) hue-rotate(155deg)}
 #app[data-view=home] .compact-unit .hop-node:not(:disabled):active {transform:translateY(4px) scale(.96)}
-#app[data-view=home] .compact-unit .hop-node .hop-art {width:32px;height:32px}
-#app[data-view=home] .compact-unit .hop-node.done svg {color:#4d3610}
-#app[data-view=home] .path-endless p {color:var(--night-muted)}
-#app[data-view=home] aside {background:#142724;border-color:#345048}
-#app[data-view=home] aside .brand,#app[data-view=home] aside .sidebar-caption,#app[data-view=home] aside nav button {color:var(--night-ink)}
-#app[data-view=home] aside nav button.selected {background:#30483e}
+#app aside {background:#fff;border-color:var(--line)}
+#app aside nav button.selected {background:#e2eee8;color:var(--accent)}
 @media (max-width:700px) {
-  #app[data-view=home] aside nav button.selected {background:transparent}
-  #app[data-view=home] aside nav button.selected::before {background:#30483e}
+  #app aside nav button.selected {background:transparent}
+  #app aside nav button.selected::before {background:#e2eee8}
+}
+#app[data-view=home] .path-top {margin-bottom:18px}
+#app[data-view=home] .compact-unit .hop-node.current {transition:transform .16s ease}
+#app[data-view=home] .compact-unit li:has(.hop-node.current)>span {
+  background:#edf2ef;color:#143d30;border-radius:20px;padding:5px 11px;font-weight:750
+}
+#app[data-view=home] .path-top .hop-stats #hop-xp {color:#795000}
+.hop-level {margin:14px 0 20px;background:#fff9e9;border:1px solid #eee0be;border-radius:16px;padding:16px}
+.hop-level h2 {margin-bottom:8px}
+.hop-level progress {width:100%;height:13px;accent-color:#bb7700}
+.hop-level p {margin:6px 0 0}
+#hop-progress-count.hop-combo {color:#875408;font-size:19px;font-weight:900;animation:hop-combo-pop .28s ease-out}
+@keyframes hop-combo-pop {50%{transform:scale(1.16)}}
+@media(prefers-reduced-motion:reduce){#hop-progress-count.hop-combo{animation:none}}
+#app[data-view=home] .compact-unit .hop-node.current {position:relative;isolation:isolate}
+#app[data-view=home] .compact-unit .hop-node.current::before {
+  content:"";
+  position:absolute;
+  inset:-8px;
+  border:5px solid #588577;
+  border-radius:50%;
+  box-shadow:0 2px 0 #264f42,inset 0 1px 0 #9cbbb0;
+  --ring-quadrant:linear-gradient(#000 0 0);
+  mask:var(--ring-quadrant) top left,var(--ring-quadrant) top right,
+    var(--ring-quadrant) bottom left,var(--ring-quadrant) bottom right;
+  mask-size:calc(50% - 2px) calc(50% - 2px);
+  mask-repeat:no-repeat;
+  pointer-events:none;z-index:-1;
+  animation:hop-next-pulse 2.6s ease-in-out infinite;
+}
+#app[data-view=home] .compact-unit .hop-node.current:active::before {animation-play-state:paused}
+@keyframes hop-next-pulse {
+  0%,100% {transform:scale(1)}
+  50% {transform:scale(1.11)}
+}
+@media(prefers-reduced-motion:reduce) {
+  #app[data-view=home] .compact-unit .hop-node.current::before {animation:none}
 }

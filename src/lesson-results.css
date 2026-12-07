@@ -1,0 +1,30 @@
+.hop-result-hero {display:grid;justify-items:center;gap:3px}
+.hop-result-pose {
+  width:clamp(140px,34dvh,240px);
+  aspect-ratio:1;
+  object-fit:contain;
+}
+.hop-result-hero h2 {margin:0;color:#74500f;font-weight:850;font-size:clamp(18px,4.7vw,27px);line-height:1.15}
+.hop-result-hero p {margin:0;font-size:14px}
+.hop-summary h1 {margin:0 0 5px}
+.hop-result-cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:17px 0;list-style:none}
+.hop-result-card {border:2px solid var(--result-border);border-radius:15px;overflow:hidden;background:var(--result-bg);box-shadow:0 3px 0 var(--result-border)}
+.hop-result-card[data-pending] {visibility:hidden}
+.hop-result-card:not([data-pending]) {animation:hop-result-in .35s ease-out both}
+.hop-result-xp {--result-bg:#fff;--result-border:#7641a6;--result-ink:#55317c;--result-pos:left top}
+.hop-result-target {--result-bg:#fff;--result-border:#087c56;--result-ink:#075d41;--result-pos:right top}
+.hop-result-clock {--result-bg:#fff;--result-border:#16738e;--result-ink:#15566c;--result-pos:left bottom}
+.hop-result-card dt {font-size:clamp(10px,2.7vw,14px);font-weight:760;color:#fff;padding:3px 2px;background:var(--result-border);overflow-wrap:anywhere}
+.hop-result-card dd {display:flex;align-items:center;justify-content:center;gap:4px;margin:0;padding:7px 2px;color:var(--result-ink);font-weight:850;font-size:clamp(16px,5vw,25px);font-variant-numeric:tabular-nums}
+.hop-result-card i {width:clamp(16px,5vw,25px);height:clamp(16px,5vw,25px);flex:none;background:url('/lesson-result-icons.png') no-repeat var(--result-pos) / 200% 200%}
+.hop-success .hop-summary .hop-streak-renewal {grid-template-columns:auto 1fr;column-gap:4px;margin:12px auto;text-align:start}
+.hop-success .hop-summary .hop-streak-renewal .streak-badge {width:48px;height:48px}
+.hop-success .hop-summary .hop-streak-renewal-copy b {display:inline;font-size:1.25rem}
+.hop-success .hop-summary .hop-streak-renewal .hop-week {margin:2px 0 0}
+.hop-summary .hop-result-gems {margin:4px 0;font-size:14px}
+@keyframes hop-result-in {from{opacity:0;transform:translateX(-11px) scale(.93)}to{opacity:1;transform:none}}
+@media(max-height:620px){
+ .hop-result-pose {width:clamp(108px,25dvh,150px)}
+ .hop-result-cards {margin:11px 0}
+}
+@media(prefers-reduced-motion:reduce){.hop-result-card{animation:none}}

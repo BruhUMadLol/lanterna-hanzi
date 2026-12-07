@@ -205,7 +205,7 @@
   "Significato": "Bedeutung",
   "Mostra il pinyin": "Pinyin aufdecken",
   "Nascondi il pinyin": "Pinyin verdecken",
-  "Mostra il significato": "Bedeutung aufdecken",
+  "Mostra il significato": "Bedeutung anzeigen",
   "Nascondi il significato": "Bedeutung verdecken",
   "Aggiungi parole alla collezione per iniziare.": "Füge der Sammlung Wörter hinzu, um zu beginnen.",
   "Ripasso senza timer": "Ohne Zeitlimit wiederholen",
@@ -213,5 +213,8 @@
   "Premi": "Belohnungen",
   "Ripasso breve": "Kurztraining",
   "Cinque esercizi dalla raccolta attiva.": "Fünf Übungen aus der aktiven Sammlung.",
-  "Backup HanziHop": "HanziHop-Sicherung"
+  "Backup HanziHop": "HanziHop-Sicherung",
+  "Aiuto": "Hilfe",
+  "Tocca la lanterna per il significato, poi scegli il pinyin.": "Tippe auf die Laterne für die Bedeutung. Wähle dann das Pinyin.",
+  "Scrivi un carattere alla volta.": "Schreibe ein Zeichen nach dem anderen."
 }

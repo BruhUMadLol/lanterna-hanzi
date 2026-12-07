@@ -45,6 +45,9 @@ test('first lesson resumes, checks real strokes, retries an error and unlocks th
     await page.locator('#hop-next').click();
   }
   await expect(page.locator('h1')).toHaveText('Sessione completata!');
+  await expect(page.locator('.hop-streak-renewal')).toContainText('Streak aggiornata');
+  await expect(page.locator('.hop-week-day[aria-current="date"]')).toHaveClass(/is-active/);
+  await expect(page.locator('#hop-done')).toBeInViewport({ratio:1});
   await page.locator('#hop-done').click();
   await expect(page.locator('[data-lesson]:enabled')).toHaveCount(2);
   await expect(page.locator('.hop-stats')).toContainText('20 XP');

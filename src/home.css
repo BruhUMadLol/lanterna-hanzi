@@ -1,0 +1,160 @@
+.path-visually-hidden {
+  position:absolute;
+  inline-size:1px;
+  block-size:1px;
+  margin:-1px;
+  padding:0;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+#app[data-view=home] header,
+#app[data-view=home] #collection-bar {display:none}
+#app[data-view=home] #content {padding-top:16px}
+.compact-path {
+  --path-ink:#173428;
+  --path-muted:#dce7dc;
+  --path-amber:#f6bf55;
+  position:relative;
+  max-width:540px;
+}
+.path-top {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.path-brand {
+  width:44px;
+  height:44px;
+  border-radius:14px;
+}
+.path-top .hop-stats {
+  flex:1;
+  margin:0;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:4px;
+}
+.path-top .hop-stats > * {
+  min-height:44px;
+  padding:2px 6px;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  font-size:clamp(13px,3.8vw,17px);
+  font-variant-numeric:tabular-nums;
+}
+.path-top .hop-stats button:hover,
+.path-top .hop-stats button:focus-visible {background:#e6efe2}
+.path-top .hop-stats svg {width:22px;height:22px}
+.path-top .hop-stats #hop-streak .streak-badge {width:clamp(27px,9vw,38px);height:clamp(27px,9vw,38px)}
+.path-resume {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:max-content;
+  max-width:100%;
+  margin:7px 0 0 auto;
+  padding:4px 11px;
+  min-height:38px;
+  border-radius:12px;
+  background:#e9f2e4;
+  color:#254a31;
+  font-size:13px;
+  font-weight:800;
+}
+.path-resume svg {width:14px;height:14px}
+.compact-path .compact-unit {margin-block:12px 30px}
+.compact-path .compact-unit h2 {
+  margin:0;
+  padding:14px 18px 16px;
+  background:var(--path-ink);
+  color:#fff9e8;
+  border:0;
+  border-radius:18px 18px 18px 6px;
+  box-shadow:0 4px 0 #10251c;
+  font-size:clamp(18px,5vw,25px);
+  line-height:1.15;
+}
+.compact-unit h2 small {
+  color:var(--path-amber);
+  font-size:11px;
+  font-weight:850;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.compact-path .compact-unit ol {
+  margin:18px 0 0;
+  padding:0;
+}
+.compact-path .compact-unit ol::before {display:none}
+.compact-path .compact-unit li {
+  --lane:min(13vw,68px);
+  width:max-content;
+  max-width:70%;
+  margin:11px auto 16px;
+  gap:9px;
+  transform:translateX(calc(var(--step) * var(--lane)));
+}
+.compact-path .compact-unit li > span {
+  width:max-content;
+  max-width:100%;
+  padding:3px 8px;
+  font-size:13px;
+  line-height:1.2;
+  color:var(--path-ink);
+  background:transparent;
+}
+.compact-path .hop-node {
+  display:grid;
+  place-items:center;
+  width:clamp(61px,18vw,82px);
+  height:clamp(57px,16vw,74px);
+  padding:0;
+  border-radius:36% 41% 38% 40%;
+  color:#335744;
+}
+.compact-path .hop-node:disabled {
+  background:var(--path-muted);
+  color:#536b5e;
+  box-shadow:0 5px 0 #bacdc1;
+  filter:none;
+}
+.compact-path .hop-node.current {
+  outline:3px solid #264e35;
+  outline-offset:4px;
+}
+.compact-path .hop-node.current:focus-visible {outline-color:#184fb3}
+.compact-path .hop-node.done {color:#64400e}
+@media (max-width:700px) {
+  #app aside nav button span {
+    position:absolute;
+    inline-size:1px;
+    block-size:1px;
+    clip-path:inset(50%);
+    overflow:hidden;
+    white-space:nowrap;
+  }
+  #app aside nav button {
+    position:relative;
+    display:grid;
+    place-items:center;
+    padding:5px 0;
+    border-radius:15px;
+  }
+  #app aside nav button[data-nav=home] {color:#28703e}
+  #app aside nav button[data-nav=exercises] {color:#942e57}
+  #app aside nav button[data-nav=collections] {color:#315d9c}
+  #app aside nav button[data-nav=rewards] {color:#805b09}
+  #app aside nav button[data-nav=settings] {color:#59517d}
+  #app aside nav button.selected::before {
+    content:"";
+    position:absolute;
+    width:48px;
+    height:38px;
+    background:currentColor;
+    opacity:.12;
+    border-radius:14px;
+  }
+  #app aside nav button svg {position:relative;width:24px;height:24px}
+}

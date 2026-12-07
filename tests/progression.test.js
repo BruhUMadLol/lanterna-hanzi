@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {buildPath,finish,freshProgress,makeRun,markAnswer,reconcileDay} from '../src/progression.js';
+import {buildPath,day,finish,freshProgress,makeRun,markAnswer,reconcileDay,streakWeek} from '../src/progression.js';
 const units=JSON.parse(fs.readFileSync('public/data/roadmap.json'));
 const words=JSON.parse(fs.readFileSync('public/data/a1-lehrbuch.json'));
 test('path covers each course word once and uses only introduced words in examples',()=>{
@@ -34,4 +34,26 @@ test('a freeze protects one missed local day and does not increase streak',()=>{
  reconcileDay(p,202);assert.equal(p.streak,1);
  p.run=makeRun('second','path',[]);finish(p,202);assert.equal(p.streak,2);
  reconcileDay(p,204);assert.equal(p.streak,0);
+});
+
+test('the weekly streak marks actual practice, records each day once and recovers the last day from old saves',()=>{
+ const monday=day(new Date(2026,1,16));
+ const progress=freshProgress();
+ delete progress.activeDays;
+ progress.last=progress.cursor=monday;
+ progress.streak=1;
+ progress.freezes=1;
+ const practice=date=>{
+   progress.run=makeRun('review','review',[]);
+   finish(progress,date);
+ };
+ assert.deepEqual(streakWeek(progress,monday).map(entry=>entry.active),[true,false,false,false,false,false,false]);
+ practice(monday+2);
+ practice(monday+2);
+ assert.deepEqual(progress.activeDays,[monday,monday+2]);
+ const week=streakWeek(progress,monday+2);
+ assert.deepEqual(week.map(entry=>entry.active),[true,false,true,false,false,false,false]);
+ assert.equal(week[2].today,true);
+ assert.equal(progress.streak,2);
+ assert.deepEqual(streakWeek(progress,monday+7).map(entry=>entry.active),[false,false,false,false,false,false,false]);
 });

@@ -1,3 +1,4 @@
+import {homeMarkup} from './home-view.js';
 import {icon} from './ui.js';
 import {streakBadge,streakTiers} from './streak-badges.js';
 import HanziWriter from 'hanzi-writer';
@@ -17,7 +18,7 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
   let writer, epoch=0, result=null;
   const refresh = ()=>refreshReminders(()=>progress,language);
   let observedDay=today();
-  function close() {epoch++;writer?.cancelQuiz();writer=null;}
+  function close() {epoch++;writer?.cancelQuiz();writer=null;content()?.closest('#app')?.classList.remove('course-open');}
   function sync() {
     const changed=observedDay!==today();
     observedDay=today();
@@ -39,15 +40,7 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
     reconcileDay(progress,today());
     const next = current();
     document.documentElement.dataset.hanziTheme=progress.theme;
-    content().innerHTML=`<section class="hop-home"><h1>${local('Percorso','Lernpfad')}</h1>
-      <div class="hop-stats"><button id="hop-streak" aria-label="${progress.streak} ${local('giorni di streak','Tage in Serie')}">${streakBadge(progress.streak)} <b>${progress.streak}</b> ${progress.streak===1?local('giorno','Tag'):local('giorni','Tage')}</button><span>${icon('xp')} <b>${progress.xp}</b> XP</span><button id="hop-rewards" aria-label="${local('Gemme e premi','Edelsteine und Belohnungen')}">${icon('rewards')} ${progress.gems}</button></div>
-      <p data-daily-status>${dailyLabel()}</p><button class="hop-primary" id="hop-continue" ${!next&&!progress.run?'disabled':''}>${progress.run||next?local('Continua','Weiterlernen'):local('Percorso completato','Lernpfad abgeschlossen')}</button>
-      ${path.map((unit,i)=>`<section class="hop-unit"><h2><small>${local('Unità','Einheit')} ${i+1}</small>${localized(unit)}</h2><ol>${unit.lessons.map((lesson,j)=>{
-        const done = progress.completed[lesson.id];
-        const available = done||lesson===next;
-        const label = lesson.kind==='words'?lesson.words.join(' · '):lesson.kind==='sentences'?local('Frasi','Sätze'):local('Ripasso','Wiederholung');
-        return `<li style="--step:${[0,-1,-1,0,1,1][j%6]}"><button class="hop-node ${done?'done':lesson===next?'current':''}" data-lesson="${lesson.id}" ${available?'':'disabled'} ${lesson===next?'aria-current="step"':''} aria-label="${escape(label)}"><span aria-hidden="true">${icon(done?'check':lesson===next?'play':'lock')}</span></button><span>${escape(label)}</span></li>`;
-      }).join('')}</ol></section>`).join('')}</section>`;
+    content().innerHTML=homeMarkup({path,next,progress,local,localized,escape,dailyLabel});
     content().querySelector('#hop-rewards').onclick=()=>navigate('rewards');
     content().querySelector('#hop-streak').onclick=()=>{navigate('rewards');document.querySelector('#hop-streak-gallery').focus();};
     content().querySelector('#hop-continue').onclick=()=>progress.run?navigate('course'):next&&start(next);
@@ -106,10 +99,10 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
   function exercise() {
     document.documentElement.dataset.hanziTheme=progress.theme;
     close();
+    content().closest('#app').classList.add('course-open');
     if(result){
       const earned=result;result=null;
-      const milestone=earned.daily&&streakTiers.includes(progress.streak);
-      content().innerHTML=`<section class="hop-exercise hop-success"><h1>${local('Sessione completata!','Übung abgeschlossen!')}</h1>${milestone?`<div class="streak-celebration">${streakBadge(progress.streak)}<p>${progress.streak} ${progress.streak===1?local('giorno di streak','Tag in Serie'):local('giorni di streak','Tage in Serie')}</p></div>`:''}<p>+${earned.xp} XP · +${earned.gems} ${icon('rewards')}</p><p>${dailyLabel()}</p><button id="hop-done" class="hop-primary">${local('Vai al percorso','Zum Lernpfad')}</button></section>`;
+      content().innerHTML=`<section class="hop-exercise hop-success"><h1>${local('Sessione completata!','Übung abgeschlossen!')}</h1>${earned.daily?streakCelebration(progress,today(),language()):''}<p>+${earned.xp} XP · +${earned.gems} ${icon('rewards')}</p><div class="hop-lesson-footer"><button id="hop-done" class="hop-primary">${local('Vai al percorso','Zum Lernpfad')}</button></div></section>`;
       content().querySelector('#hop-done').onclick=()=>navigate('home');return;
     }
     const run=progress.run;
@@ -120,22 +113,52 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
     const writing=tracing||kind==='write'||kind==='sentence';
     const word=dictionary.get(hanzi);
     const title={pinyin:local('Scegli il pinyin','Wähle das Pinyin'),meaning:local('Scegli il significato','Wähle die Bedeutung'),trace:local('Ricalca la parola','Spure das Wort nach'),write:local('Scrivi la parola','Schreibe das Wort'),blank:local('Completa la frase','Ergänze den Satz'),compose:local('Componi la frase','Bilde den Satz'),sentence:local('Scrivi la frase','Schreibe den Satz')}[kind];
-    const prompt=kind==='blank'?item.example.tokens.map((token,i)=>i===item.blank?'____':token).join(' '):item.example?item.example[language()]:kind==='write'?meaningFor(word,language())+' · '+word.pinyin:hanzi;
+    const help={
+      trace:local('Segui i tratti. Tocca la parola per un aiuto.','Folge den Strichen. Tippe auf das Wort für einen Hinweis.'),
+      write:local('Un carattere alla volta.','Ein Zeichen nach dem anderen.'),
+      sentence:local('Un carattere alla volta.','Ein Zeichen nach dem anderen.'),
+      blank:local('Tocca le parole per capirle.','Tippe auf Wörter, um sie nachzuschlagen.'),
+      compose:local('Metti le tessere in ordine.','Bringe die Wörter in die richtige Reihenfolge.'),
+      pinyin:local('Tocca il segno per il significato.','Tippe auf das Wort für die Bedeutung.'),
+      meaning:local('Quale traduzione corrisponde?','Welche Übersetzung passt?')
+    };
+    const hint=h=>wordHint(dictionary.get(h),{escape,local,meaning:w=>meaningFor(w,language()),revealPinyin:kind!=='pinyin'});
+    const prompt=kind==='blank'?item.example.tokens.map((token,i)=>i===item.blank?'____':hint(token)).join(' '):
+      item.example?escape(item.example[language()]):kind==='write'?escape(meaningFor(word,language())+' · '+word.pinyin):hint(hanzi);
+    const completed=run.total-run.queue.length;
     const choices=item.choices;
     const choiceLabel=choice=>kind==='meaning'?meaningFor(dictionary.get(choice),language()):kind==='pinyin'?dictionary.get(choice).pinyin:choice;
-    content().innerHTML=`<section class="hop-exercise"><div class="hop-exercise-head"><button id="hop-exit" aria-label="${local('Torna al percorso','Zurück zum Lernpfad')}">${icon('close')}</button><progress max="${run.total}" value="${run.total-run.queue.length}" aria-label="${local('Avanzamento','Fortschritt')}"></progress><span>${run.total-run.queue.length}/${run.total}</span></div>
-      <h1>${title}</h1><p class="hop-prompt">${escape(prompt)}</p>
-      ${kind==='blank'?'':`<button id="hop-audio">${icon('audio')} ${local('Ascolta','Anhören')}</button>`}
-      <div id="hop-interaction">${writing?'<div id="hop-writing"></div><p id="hop-character"></p><button id="hop-skip">'+local('Riprova più tardi','Später erneut versuchen')+'</button>':choices?choices.map((choice,i)=>`<button class="hop-choice" data-answer="${i}">${escape(choiceLabel(choice))}</button>`).join(''):'<div id="hop-selected" class="hop-tiles"></div><div id="hop-tiles" class="hop-tiles"></div><button id="hop-check" class="hop-primary" disabled>'+local('Controlla','Prüfen')+'</button>'}</div>
-      <div id="hop-feedback" aria-live="polite"></div><button id="hop-next" class="hop-primary" hidden>${local('Continua','Weiter')}</button></section>`;
+    content().innerHTML=`<section class="hop-exercise"><div class="hop-exercise-head"><button id="hop-exit" aria-label="${local('Torna al percorso','Zurück zum Lernpfad')}">${icon('close')}</button><div class="hop-progress" style="--progress:${completed/run.total*100}%"><span></span><progress max="${run.total}" value="${completed}" aria-label="${local('Avanzamento','Fortschritt')}"></progress></div><span id="hop-progress-count">${completed}/${run.total}</span></div>
+      <h1>${title}</h1>${bao(writing?'talk':'think',escape(help[kind]))}
+      <div class="hop-prompt-row"><div class="hop-prompt">${prompt}</div>${kind==='blank'?'':audioButton(local('Ascolta','Anhören'))}</div>
+      <div id="hop-interaction">${writing?'<div id="hop-writing"></div><p id="hop-character"></p>':choices?choices.map((choice,i)=>`<button class="hop-choice" data-answer="${i}">${escape(choiceLabel(choice))}</button>`).join(''):'<div id="hop-selected" class="hop-tiles"></div><div id="hop-tiles" class="hop-tiles"></div>'}</div>
+      <div class="hop-lesson-footer"><div id="hop-feedback" aria-live="polite"></div>
+      ${writing?`<button id="hop-skip">${local('Salta per ora','Vorerst überspringen')}</button>`:kind==='compose'?`<button id="hop-check" class="hop-primary" disabled>${local('Controlla','Prüfen')}</button>`:''}
+      <button id="hop-next" class="hop-primary" hidden>${local('Continua','Weiter')}</button></div></section>`;
     const el=id=>content().querySelector('#'+id);
+    const screen=content().querySelector('.hop-exercise');
+    screen.addEventListener('pointerdown',unlockFeedbackAudio,{once:true});
+    screen.addEventListener('keydown',unlockFeedbackAudio,{once:true});
+    screen.querySelectorAll('details.word-hint').forEach(hint=>hint.addEventListener('toggle',()=>{
+      if(hint.open)screen.querySelectorAll('details.word-hint[open]').forEach(other=>{if(other!==hint)other.open=false;});
+    }));
     el('hop-exit').onclick=()=>navigate(run.kind==='review'?'exercises':'home');
     if(el('hop-audio'))el('hop-audio').onclick=()=>speak({hanzi});
     let answered=false;
     function answer(correct,showSolution=true) {
       if(answered)return;
       answered=true;
-      close();
+      epoch++;writer?.cancelQuiz();writer=null;
+      if(correct){
+        const value=completed+1;
+        screen.querySelector('.hop-progress').style.setProperty('--progress',value/run.total*100+'%');
+        screen.querySelector('progress').value=value;
+        el('hop-progress-count').textContent=value+'/'+run.total;
+        playFeedback(value===run.total);
+      }
+      screen.querySelector('.bao-pose').className='bao-pose bao-'+(correct?'happy':'retry');
+      if(el('hop-skip'))el('hop-skip').hidden=true;
+      if(el('hop-check'))el('hop-check').hidden=true;
       el('hop-interaction').querySelectorAll('button').forEach(btn=>btn.disabled=true);
       const feedback=el('hop-feedback');
       feedback.className=correct?'correct':'incorrect';
@@ -148,7 +171,11 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
       };
       el('hop-next').focus({preventScroll:true});
     }
-    if(choices)content().querySelectorAll('[data-answer]').forEach(btn=>btn.onclick=()=>answer(choices[Number(btn.dataset.answer)]===item.answer));
+    if(choices)screen.querySelectorAll('[data-answer]').forEach(btn=>btn.onclick=()=>{
+      const correct=choices[Number(btn.dataset.answer)]===item.answer;
+      btn.dataset.chosen=correct?'correct':'wrong';
+      answer(correct);
+    });
     if(kind==='compose'){
       const selected=[];
       const renderTiles=()=>{
@@ -193,7 +220,7 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
     document.documentElement.dataset.hanziTheme=progress.theme;
     const names={green:local('Verde mela','Apfelgrün'),jade:local('Giada','Jade'),coral:local('Corallo','Koralle')};
     content().innerHTML=`<section class="hop-home"><h1>${local('Premi','Belohnungen')}</h1><p>${icon('rewards')} ${progress.gems} · ${progress.xp} XP · ${local('Livello','Stufe')} ${1+Math.floor(progress.xp/100)}</p>
-     <section class="streak-gallery" aria-labelledby="hop-streak-gallery"><h2 id="hop-streak-gallery" tabindex="-1">${local('Traguardi della streak','Meilensteine der Serie')}</h2><ul>${streakTiers.map(days=>`<li class="${progress.streak>=days?'reached':''}">${streakBadge(days,progress.streak<days)}<strong>${days} ${days===1?local('giorno','Tag'):local('giorni','Tage')}</strong><small>${progress.streak>=days?local('Raggiunto','Erreicht'):local('Da raggiungere','Noch offen')}</small></li>`).join('')}</ul></section>
+     <section class="streak-gallery" aria-labelledby="hop-streak-gallery"><h2 id="hop-streak-gallery" tabindex="-1">${local('Traguardi della streak','Meilensteine der Serie')}</h2>${streakWeekMarkup(progress,today(),language())}<ul>${streakTiers.map(days=>`<li class="${progress.streak>=days?'reached':''}">${streakBadge(days,progress.streak<days)}<strong>${days} ${days===1?local('giorno','Tag'):local('giorni','Tage')}</strong><small>${progress.streak>=days?local('Raggiunto','Erreicht'):local('Da raggiungere','Noch offen')}</small></li>`).join('')}</ul></section>
      ${Object.entries(names).map(([id,name])=>`<button class="hop-choice" data-theme-buy="${id}" ${id===progress.theme||(!progress.owned.includes(id)&&progress.gems<100)?'disabled':''}>${name} · ${id===progress.theme?local('Attivo','Aktiv'):progress.owned.includes(id)?local('Usa','Verwenden'):'100 '+icon('rewards')}</button>`).join('')}
      <button class="hop-choice" id="hop-freeze" ${progress.gems<50||progress.freezes>=2?'disabled':''}>${local('Protezione streak','Serienschutz')} · ${progress.freezes}/2 · 50 ${icon('rewards')}</button></section>`;
     content().querySelectorAll('[data-theme-buy]:enabled').forEach(btn=>btn.onclick=()=>{
@@ -235,3 +262,6 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
 
   return {home,exercise,rewards,review,close,sync,reminderSettings};
 }
+import {audioButton,bao,playFeedback,unlockFeedbackAudio,wordHint} from './lesson-interaction.js';
+import {streakCelebration,streakWeekMarkup} from './streak-celebration.js';
+import './lesson-interaction.css';

@@ -16,7 +16,7 @@ test('desktop, collection persistence, pinyin search, writing animation',async({
  await page.screenshot({path:'screenshots/home-desktop.png',fullPage:true});
  await page.locator('#catalog').click();await page.locator('#search').fill('xue2xi2');await expect(page.locator('.word').first()).toBeVisible();
  await page.locator('[data-add]').first().click();await page.reload();await page.locator('[data-nav="collections"]').click();await expect(page.locator('.active-collection')).toContainText('21 parole');
- await page.locator('[data-nav="exercises"]').click();await page.locator('#catalog').click();await page.locator('#search').fill('学习');await page.locator('[data-practice]').first().click();await expect(page.locator('#writing svg')).toBeVisible();await page.locator('#write').click();await page.locator('#animate').click();await page.waitForTimeout(500);await page.locator('[data-nav="exercises"]').click();await page.waitForTimeout(2500);expect(errors).toEqual([]);
+ await page.locator('[data-nav="exercises"]').click();await page.locator('#catalog').click();await page.locator('#search').fill('学习');await page.locator('[data-practice]').first().click();await expect(page.locator('#writing svg')).toBeVisible();await page.locator('#write').click();await page.locator('#animate').click();await page.waitForTimeout(500);await page.locator('#back-study').click();await page.waitForTimeout(2500);expect(errors).toEqual([]);
 });
 test('mobile layout and lantern wrong answer loses exactly one life',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:'screenshots/home-mobile.png',fullPage:true});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

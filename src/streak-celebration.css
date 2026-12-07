@@ -1,0 +1,60 @@
+.hop-streak-renewal {
+  --streak-tint: #fff3dc;
+  --streak-strong: #8c360a;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 2px 6px;
+  margin: 0.6rem 0;
+  padding: clamp(0.35rem, 2vmin, 0.9rem);
+  border-radius: 20px;
+  color: var(--streak-strong);
+  background: var(--streak-tint);
+  text-align: start;
+  animation: hop-streak-appear 300ms ease-out both;
+}
+.hop-streak-renewal.hop-streak-color-1 {--streak-tint: #ffeddc; --streak-strong: #9c330a;}
+.hop-streak-renewal.hop-streak-color-2 {--streak-tint: #fff0c8; --streak-strong: #784309;}
+.hop-streak-renewal.hop-streak-color-3 {--streak-tint: #f2e7ff; --streak-strong: #62369d;}
+.streak-celebration.hop-streak-renewal .streak-badge {
+  width: clamp(60px, 16vmin, 94px);
+  height: clamp(60px, 16vmin, 94px);
+  animation: hop-streak-pop 520ms cubic-bezier(.15,.7,.25,1.3) 50ms backwards;
+}
+.hop-streak-renewal-copy {display: grid; gap: 2px;}
+.hop-streak-renewal-copy b {font-size: clamp(1.45rem, 6vmin, 2.4rem); line-height: 1;}
+.hop-week {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  list-style: none;
+  gap: 3px;
+  padding: 0;
+  margin: 0.45rem 0 0;
+  text-align: center;
+}
+.hop-week-day {display: grid; gap: 4px; justify-items: center; padding: 4px 0;}
+.hop-week-label {font-size: 0.76rem; font-weight: 650;}
+.hop-week-dot {
+  display: block;
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+.hop-week-day.is-active .hop-week-dot {background: var(--streak-strong, #ad5018);}
+.hop-week-day[aria-current="date"] {
+  outline: 1px solid currentColor;
+  outline-offset: -1px;
+  border-radius: 8px;
+}
+.hop-streak-renewal .hop-week-day[aria-current="date"].is-active .hop-week-dot {
+  animation: hop-streak-pop 320ms cubic-bezier(.15,.7,.25,1.3) 360ms backwards;
+}
+.hop-week-sr {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+@keyframes hop-streak-appear {from {transform: translateY(8px); opacity: 0;} to {transform: none; opacity: 1;}}
+@keyframes hop-streak-pop {from {transform: scale(.55); opacity: 0;} to {transform: none; opacity: 1;}}
+@media (prefers-reduced-motion: reduce) {
+  .hop-streak-renewal, .streak-celebration.hop-streak-renewal .streak-badge,
+  .hop-streak-renewal .hop-week-day[aria-current="date"].is-active .hop-week-dot {animation:none;}
+}

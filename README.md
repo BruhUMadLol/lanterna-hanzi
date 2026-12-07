@@ -9,6 +9,8 @@ Eine Android-App zum Lernen chinesischer Schriftzeichen und Wörter mit Lernpfad
 
 ## Funktionen
 
+- **Überarbeitete Lektionen:** kompakter Lernpfad, Vollbildübungen mit fester Aktion, antippbare Wörter, Bao-Maskottchen, Fortschrittsanimation und Antwortton. Die Lernwoche zeigt tatsächlich absolvierte Tage. [Designreferenzen](docs/design-references/README.md).
+
 - **Lernpfad:** zwölf Einheiten mit Schreibübungen, Lückensätzen und Satzbau. Jede abgeschlossene Etappe schaltet die nächste frei.
 - **Tagesziel:** eine Lektion oder ein Kurztraining. XP, Edelsteine und Serien werden lokal gespeichert. Zwei optionale Android-Erinnerungen lassen sich einstellen.
 

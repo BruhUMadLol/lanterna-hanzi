@@ -2,7 +2,18 @@ import {createStudySession} from './study.js';
 
 export const shuffle = values => createStudySession('', values).ids;
 export const day = date => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
-export const freshProgress = () => ({completed:{}, run:null, xp:0, gems:0, streak:0, freezes:0, last:null, cursor:null, theme:'green', owned:['green'], reminders:{enabled:false,times:['19:00','22:00']}});
+export const freshProgress = () => ({completed:{}, run:null, xp:0, gems:0, streak:0, freezes:0, last:null, cursor:null, activeDays:[], theme:'green', owned:['green'], reminders:{enabled:false,times:['19:00','22:00']}});
+
+export function streakWeek(progress, today) {
+  const weekday = new Date(today * 86400000).getUTCDay();
+  const monday = today - (weekday + 6) % 7;
+  const active = new Set(progress.activeDays ?? []);
+  if (Number.isInteger(progress.last)) active.add(progress.last);
+  return Array.from({length:7}, (_, index) => {
+    const date = monday + index;
+    return {date, today:date === today, active:date <= today && active.has(date)};
+  });
+}
 
 export function reconcileDay(progress, today) {
   if (progress.cursor === null || today <= progress.cursor) return;
@@ -25,6 +36,11 @@ export function finish(progress, today) {
   const gems = (first ? 10 : 0) + (daily ? 5 : 0);
   if (first) progress.completed[run.id] = true;
   if (daily) {
+    const history = new Set(progress.activeDays ?? []);
+    // Older saves recorded the last completed day but no earlier dates.
+    if (Number.isInteger(progress.last)) history.add(progress.last);
+    history.add(today);
+    progress.activeDays = [...history].filter(date => date >= today - 13 && date <= today);
     progress.last = progress.cursor = today;
     progress.streak++;
   }

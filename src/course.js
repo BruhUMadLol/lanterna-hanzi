@@ -3,7 +3,7 @@ import {icon} from './ui.js';
 import {streakBadge,streakTiers} from './streak-badges.js';
 import HanziWriter from 'hanzi-writer';
 import {meaningFor} from './collections.js';
-import {buildPath,day,finish,freshProgress,makeRun,markAnswer,reconcileDay,shuffle} from './progression.js';
+import {buildPath,countStrokeMistake,day,finish,freshProgress,makeRun,markAnswer,reconcileDay,requireTracing,shuffle} from './progression.js';
 import {nativeReminders,notificationPermission,refreshReminders,reminderEvents} from './reminders.js';
 
 export function setupCourse({units,words,state,persist,language,escape,navigate,speak}) {
@@ -15,10 +15,10 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
   const today = ()=>day(new Date());
   const content = ()=>document.querySelector('#content');
   const current = ()=>lessons.find(lesson=>!progress.completed[lesson.id]);
-  let writer, epoch=0, result=null;
+  let writer, epoch=0, result=null, clearHints=()=>{};
   const refresh = ()=>refreshReminders(()=>progress,language);
   let observedDay=today();
-  function close() {epoch++;writer?.cancelQuiz();writer=null;content()?.closest('#app')?.classList.remove('course-open');}
+  function close() {clearHints();epoch++;writer?.cancelQuiz();writer=null;content()?.closest('#app')?.classList.remove('course-open');}
   function sync() {
     const changed=observedDay!==today();
     observedDay=today();
@@ -43,7 +43,8 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
     content().innerHTML=homeMarkup({path,next,progress,local,localized,escape,dailyLabel});
     content().querySelector('#hop-rewards').onclick=()=>navigate('rewards');
     content().querySelector('#hop-streak').onclick=()=>{navigate('rewards');document.querySelector('#hop-streak-gallery').focus();};
-    content().querySelector('#hop-continue').onclick=()=>progress.run?navigate('course'):next&&start(next);
+    content().querySelector('#hop-continue').onclick=()=>progress.run?navigate('course'):next?start(next):startInfinite();
+    content().querySelector('#hop-infinite').onclick=startInfinite;
     content().querySelectorAll('[data-lesson]:enabled').forEach(button=>button.onclick=()=>start(lessons.find(x=>x.id===button.dataset.lesson)));
   }
 
@@ -80,10 +81,21 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
     const pool=[...path.slice(0,unitIndex).flatMap(u=>u.words),...unit.lessons.slice(0,unit.lessons.indexOf(lesson)+1).filter(x=>x.kind==='words').flatMap(x=>x.words)];
     const items=lesson.words;
     const exercises=lesson.kind==='words'
-      ? Array.from({length:8},(_,i)=>wordExercise(items[i%items.length],i<4?(i%2?'meaning':'trace'):(i%2?'write':'pinyin'),pool))
-      : [...lesson.examples.flatMap(ex=>['blank','compose','sentence'].map(kind=>sentenceExercise(ex,kind,pool))),
-         ...Array.from({length:2},(_,i)=>wordExercise(items[i],i?'write':'pinyin',pool))];
+      ? Array.from({length:8},(_,i)=>wordExercise(items[i%items.length],['trace','meaning','trace','meaning','write','pinyin','write','pinyin'][i],pool))
+      : lesson.examples.flatMap(ex=>['blank','compose','trace','sentence'].map(kind=>sentenceExercise(ex,kind,pool)));
     progress.run=makeRun(lesson.id,'path',exercises);
+    persist();navigate('course');
+  }
+  function startInfinite() {
+    if(current())return;
+    if(progress.run?.kind==='infinite'){navigate('course');return;}
+    if(progress.run&&!window.confirm(local('Sostituire la sessione in corso?','Laufende Übung ersetzen?')))return;
+    const allWords=units.flatMap(unit=>unit.words);
+    const examples=units.flatMap(unit=>unit.examples);
+    const example=examples[Math.floor(Math.random()*examples.length)];
+    const prompts=shuffle(allWords).slice(0,2).flatMap(h=>['trace','write'].map(kind=>wordExercise(h,kind,allWords)));
+    const sentences=['blank','compose','trace','sentence'].map(kind=>sentenceExercise(example,kind,allWords));
+    progress.run=makeRun('infinite','infinite',[...prompts,...sentences]);
     persist();navigate('course');
   }
   function review(deck) {
@@ -92,7 +104,7 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
     if(!reviewWords.length) return false;
     if(progress.run&&!window.confirm(local('Sostituire la sessione in corso?','Laufende Übung ersetzen?')))return true;
     const pool=reviewWords.length>=3?reviewWords:[...reviewWords,...units[0].words];
-    const exercises=Array.from({length:5},(_,i)=>wordExercise(reviewWords[i%reviewWords.length],['meaning','pinyin','trace','write','meaning'][i],pool));
+    const exercises=[0,1,2,2,3].map((position,i)=>wordExercise(reviewWords[position%reviewWords.length],['meaning','pinyin','trace','write','meaning'][i],pool));
     progress.run=makeRun('review','review',exercises,deck.id);
     persist();navigate('course');return true;
   }
@@ -102,11 +114,16 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
     content().closest('#app').classList.add('course-open');
     if(result){
       const earned=result;result=null;
-      content().innerHTML=`<section class="hop-exercise hop-success"><h1>${local('Sessione completata!','Übung abgeschlossen!')}</h1>${earned.daily?streakCelebration(progress,today(),language()):''}<p>+${earned.xp} XP · +${earned.gems} ${icon('rewards')}</p><div class="hop-lesson-footer"><button id="hop-done" class="hop-primary">${local('Vai al percorso','Zum Lernpfad')}</button></div></section>`;
+      const accuracy=earned.errors?local(`Errori: ${earned.errors}`,`Fehler: ${earned.errors}`):local('Lezione perfetta','Perfekte Lektion');
+      content().innerHTML=`<section class="hop-exercise hop-success"><div class="hop-summary"><h1>${local('Sessione completata!','Übung abgeschlossen!')}</h1>${earned.daily?streakCelebration(progress,today(),language()):''}<p>+${earned.xp} XP · +${earned.gems} ${icon('rewards')}</p><p class="hop-accuracy">${accuracy}</p></div><div class="hop-lesson-footer">${earned.infinite?`<button id="hop-again" class="hop-primary">${local('Nuovo giro','Neue Runde')}</button>`:''}<button id="hop-done" class="${earned.infinite?'hop-back':'hop-primary'}">${local('Vai al percorso','Zum Lernpfad')}</button></div></section>`;
+      const again=content().querySelector('#hop-again');
+      if(again)again.onclick=startInfinite;
       content().querySelector('#hop-done').onclick=()=>navigate('home');return;
     }
     const run=progress.run;
     if(!run){navigate('home');return;}
+    requireTracing(run);
+    persist();
     const item=run.exercises[run.queue[0]];
     const {kind,hanzi}=item;
     const tracing=kind==='trace';
@@ -139,15 +156,14 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
     const screen=content().querySelector('.hop-exercise');
     screen.addEventListener('pointerdown',unlockFeedbackAudio,{once:true});
     screen.addEventListener('keydown',unlockFeedbackAudio,{once:true});
-    screen.querySelectorAll('details.word-hint').forEach(hint=>hint.addEventListener('toggle',()=>{
-      if(hint.open)screen.querySelectorAll('details.word-hint[open]').forEach(other=>{if(other!==hint)other.open=false;});
-    }));
+    clearHints=dismissWordHints(screen);
     el('hop-exit').onclick=()=>navigate(run.kind==='review'?'exercises':'home');
     if(el('hop-audio'))el('hop-audio').onclick=()=>speak({hanzi});
     let answered=false;
-    function answer(correct,showSolution=true) {
+    function answer(correct,showSolution=true,demonstrated=false) {
       if(answered)return;
       answered=true;
+      clearHints();
       epoch++;writer?.cancelQuiz();writer=null;
       if(correct){
         const value=completed+1;
@@ -162,11 +178,11 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
       el('hop-interaction').querySelectorAll('button').forEach(btn=>btn.disabled=true);
       const feedback=el('hop-feedback');
       feedback.className=correct?'correct':'incorrect';
-      feedback.textContent=correct?local('Esatto!','Richtig!'):local('Lo riproverai a fine sessione.','Du versuchst es am Ende erneut.')+(showSolution?' '+(item.answer?choiceLabel(item.answer):hanzi):'');
+      feedback.textContent=correct?local('Esatto!','Richtig!'):demonstrated?local('Guarda tutti i tratti. Lo riproverai a fine sessione.','Schau dir alle Striche an. Du versuchst es am Ende erneut.'):local('Lo riproverai a fine sessione.','Du versuchst es am Ende erneut.')+(showSolution?' '+(item.answer?choiceLabel(item.answer):hanzi):'');
       el('hop-next').hidden=false;
       el('hop-next').onclick=()=>{
-        markAnswer(run,correct);
-        if(!run.queue.length){result=finish(progress,today());refresh();}
+        markAnswer(run,correct,demonstrated);
+        if(!run.queue.length){result={...finish(progress,today()),errors:run.errors??0,infinite:run.kind==='infinite'};refresh();}
         persist();exercise();window.scrollTo(0,0);
       };
       el('hop-next').focus({preventScroll:true});
@@ -205,7 +221,23 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
         writer=HanziWriter.create(grid,letters[index],{width:size,height:size,padding:15,showCharacter:false,showOutline:tracing,
           charDataLoader:(char,ok,fail)=>fetch('data/strokes/'+encodeURIComponent(char)+'.json').then(r=>{if(!r.ok)throw Error();return r.json();}).then(ok).catch(fail),
           onLoadCharDataError:()=>{if(token===epoch)el('hop-feedback').textContent=local('Tratti non disponibili.','Strichdaten fehlen.');}});
-        writer.quiz({showHintAfterMisses:tracing?1:3,onComplete:()=>{
+        let demonstrating=false;
+        writer.quiz({showHintAfterMisses:tracing?1:false,onMistake:()=>{
+          if(token!==epoch||demonstrating)return;
+          const mistakes=countStrokeMistake(run);
+          persist();
+          if(mistakes<5)return;
+          demonstrating=true;
+          const demo=writer;
+          demo.cancelQuiz();
+          const feedback=el('hop-feedback');
+          feedback.className='incorrect';
+          feedback.textContent=local('Guarda come si scrive.','Schau dir die Strichfolge an.');
+          el('hop-skip').disabled=true;
+          demo.animateCharacter()
+            .then(()=>{if(token===epoch)answer(false,false,true);})
+            .catch(()=>{if(token===epoch)answer(false,false,true);});
+        },onComplete:()=>{
           if(token!==epoch)return;
           if(++index===letters.length){answer(true);return;}
           queueMicrotask(()=>{if(token===epoch)mount();});
@@ -234,7 +266,7 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
   function reminderSettings() {
     const panel=document.createElement('article');
     panel.className='panel';
-    panel.innerHTML=`<h2>${local('Promemoria streak','Serienerinnerungen')}</h2>${nativeReminders()?'<label><input id="hop-reminder-toggle" type="checkbox"> '+local('Attiva notifiche','Benachrichtigungen aktivieren')+'</label>'+progress.reminders.times.map((time,i)=>`<label class="hop-time">${local('Avviso','Erinnerung')} ${i+1} <input type="time" value="${time}" data-time="${i}"></label>`).join(''):'<p>'+local('Disponibili nell’app Android.','In der Android-App verfügbar.')+'</p>'}<p id="hop-reminder-status" role="status"></p>`;
+    panel.innerHTML=`<h2>${local('Promemoria streak','Serienerinnerungen')}</h2>${nativeReminders()?'<label class="hop-reminder-switch"><input id="hop-reminder-toggle" type="checkbox" role="switch"> '+local('Attiva notifiche','Benachrichtigungen aktivieren')+'</label>'+progress.reminders.times.map((time,i)=>`<label class="hop-time">${local('Avviso','Erinnerung')} ${i+1} <input type="time" value="${time}" data-time="${i}"></label>`).join(''):'<p>'+local('Disponibili nell’app Android.','In der Android-App verfügbar.')+'</p>'}<p id="hop-reminder-status" role="status"></p>`;
     content().prepend(panel);
     if(!nativeReminders())return;
     const toggle=panel.querySelector('#hop-reminder-toggle');
@@ -262,6 +294,6 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
 
   return {home,exercise,rewards,review,close,sync,reminderSettings};
 }
-import {audioButton,bao,playFeedback,unlockFeedbackAudio,wordHint} from './lesson-interaction.js';
+import {audioButton,bao,dismissWordHints,playFeedback,unlockFeedbackAudio,wordHint} from './lesson-interaction.js';
 import {streakCelebration,streakWeekMarkup} from './streak-celebration.js';
 import './lesson-interaction.css';

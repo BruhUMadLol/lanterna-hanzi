@@ -57,3 +57,14 @@ test('the weekly streak marks actual practice, records each day once and recover
  assert.equal(progress.streak,2);
  assert.deepEqual(streakWeek(progress,monday+7).map(entry=>entry.active),[false,false,false,false,false,false,false]);
 });
+
+test('memory writing inserts a guided pass when the old session has no trace proof', async()=>{
+ const {makeRun,requireTracing,markAnswer}=await import('../src/progression.js');
+ const run=makeRun('test','path',[{kind:'write',hanzi:'你好'}]);
+ requireTracing(run);
+ assert.equal(run.exercises[run.queue[0]].kind,'trace');
+ markAnswer(run,true);
+ requireTracing(run);
+ assert.deepEqual(run.queue,[0]);
+ assert.deepEqual(run.traced,['你好']);
+});

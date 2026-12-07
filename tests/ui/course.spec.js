@@ -3,7 +3,7 @@ import {test,expect} from '@playwright/test';
 test('first lesson resumes, checks real strokes, retries an error and unlocks the next lesson',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
-  await expect(page.locator('.hop-unit')).toHaveCount(12);
+  await expect(page.locator('.hop-unit:not(.path-endless)')).toHaveCount(12);
   await expect(page.locator('[data-lesson]:enabled')).toHaveCount(1);
   await page.locator('#hop-continue').click();
   const active=()=>page.evaluate(()=>{
@@ -57,7 +57,7 @@ test('first lesson resumes, checks real strokes, retries an error and unlocks th
 
 test('sentence exercise accepts tile order and renders a blank without exposing the answer',async({page})=>{
   await page.goto('/');
-  await expect(page.locator('.hop-unit')).toHaveCount(12);
+  await expect(page.locator('.hop-unit:not(.path-endless)')).toHaveCount(12);
   await page.evaluate(()=>{
     const s=JSON.parse(localStorage.getItem('lanterna'));
     for(let i=1;i<=6;i++)s.course.completed['saluti-words-'+i]=true;

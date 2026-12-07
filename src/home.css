@@ -158,3 +158,19 @@
   }
   #app aside nav button svg {position:relative;width:24px;height:24px}
 }
+.compact-path .hop-node.current {outline:none;box-shadow:0 7px 0 var(--hop-shadow),0 10px 13px #233c242c}
+.compact-path .hop-node.current:focus-visible {outline:3px solid #184fb3;outline-offset:4px}
+.compact-path .hop-node.current:active {transform:translateY(5px);box-shadow:0 2px 0 var(--hop-shadow)}
+.path-endless {text-align:center}
+.path-endless p {margin:12px 0}
+.hop-art {display:inline-block;width:26px;height:26px;flex:none;vertical-align:middle;background-repeat:no-repeat;background-size:200% 200%}
+.hop-art-xp,.hop-art-rewards,.hop-art-play,.hop-art-lock {background-image:url('/reward-icons.png')}
+.hop-art-home,.hop-art-exercises,.hop-art-collections,.hop-art-settings {background-image:url('/navigation-icons.png')}
+.hop-art-xp,.hop-art-home {background-position:left top}
+.hop-art-rewards,.hop-art-exercises {background-position:right top}
+.hop-art-play,.hop-art-collections {background-position:left bottom}
+.hop-art-lock,.hop-art-settings {background-position:right bottom}
+.compact-path .hop-node .hop-art {display:block;margin:auto;width:36px;height:36px}
+.compact-path .hop-node:disabled .hop-art {filter:saturate(.55)}
+.path-resume .hop-art {width:17px;height:17px}
+.hop-summary p .hop-art {width:22px;height:22px}

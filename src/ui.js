@@ -12,7 +12,9 @@ function renderIcon([tag,attributes,children=[]]) {
   return `<${tag}${props}>${children.map(renderIcon).join('')}</${tag}>`;
 }
 
+const illustrated = new Set(['xp','rewards','play','lock','home','exercises','collections','settings']);
 export function icon(name) {
+  if(illustrated.has(name))return '<i class="hop-art hop-art-'+name+'" aria-hidden="true"></i>';
   const [tag,attributes,children]=icons[name];
   return renderIcon([tag,{...attributes,'aria-hidden':'true',focusable:'false'},children]);
 }

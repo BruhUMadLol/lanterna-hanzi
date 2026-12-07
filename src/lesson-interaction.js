@@ -9,30 +9,43 @@ export function bao(pose, text) {
   return `<div class="bao-coach"><span class="bao-pose bao-${pose}" aria-hidden="true"></span><span class="bao-speech">${text}</span></div>`;
 }
 
-let context;
+const clips=['confirmation_001.ogg','confirmation_004.ogg'];
+let feedbackSounds;
 export function unlockFeedbackAudio() {
-  try {
-    const Audio=window.AudioContext||window.webkitAudioContext;
-    if(!Audio)return;
-    context??=new Audio();
-    if(context.state==='suspended')context.resume().catch(()=>{});
-  }catch{}
+  feedbackSounds??=clips.map(file=>{
+    const sound=new Audio('audio/'+file);
+    sound.preload='auto';
+    sound.volume=.45;
+    return sound;
+  });
 }
 
 export function playFeedback(complete=false) {
-  if(!context||context.state!=='running')return;
-  const start=context.currentTime;
-  const notes=complete?[523,659,784,1047]:[660,880];
-  notes.forEach((frequency,index)=>{
-    const tone=context.createOscillator(), envelope=context.createGain();
-    const at=start+index*.085;
-    tone.type='sine';tone.frequency.value=frequency;
-    envelope.gain.setValueAtTime(.001,at);
-    envelope.gain.exponentialRampToValueAtTime(.09,at+.013);
-    envelope.gain.exponentialRampToValueAtTime(.001,at+.16);
-    tone.connect(envelope);envelope.connect(context.destination);
-    tone.start(at);tone.stop(at+.17);
-  });
+  unlockFeedbackAudio();
+  for(const sound of feedbackSounds){sound.pause();sound.currentTime=0;}
+  feedbackSounds[complete?1:0].play().catch(()=>{});
+}
+
+export function dismissWordHints(screen) {
+  const hints=[...screen.querySelectorAll('.word-hint')];
+  if(!hints.length)return ()=>{};
+  let timeout;
+  const close=()=>{clearTimeout(timeout);hints.forEach(hint=>{hint.open=false;});};
+  const outside=event=>{if(!hints.some(hint=>hint.contains(event.target)))close();};
+  const escape=event=>{if(event.key==='Escape')close();};
+  document.addEventListener('pointerdown',outside);
+  document.addEventListener('keydown',escape);
+  hints.forEach(hint=>hint.addEventListener('toggle',()=>{
+    if(!hint.open)return;
+    clearTimeout(timeout);
+    hints.forEach(other=>{if(other!==hint)other.open=false;});
+    timeout=setTimeout(()=>{hint.open=false;},4200);
+  }));
+  return ()=>{
+    close();
+    document.removeEventListener('pointerdown',outside);
+    document.removeEventListener('keydown',escape);
+  };
 }
 
 export function audioButton(label) {

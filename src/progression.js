@@ -63,10 +63,34 @@ export function buildPath(units) {
 }
 
 export function makeRun(id,kind,exercises,deckId) {
-  return {id,kind,deckId,exercises,queue:exercises.map((_,i)=>i),total:exercises.length};
+  return {id,kind,deckId,exercises,queue:exercises.map((_,i)=>i),total:exercises.length,traced:[],errors:0,strokeMistakes:{}};
 }
 
-export function markAnswer(run, correct) {
+export function markAnswer(run, correct, alreadyCounted=false) {
   const index = run.queue.shift();
+  if(correct&&run.exercises[index].kind==='trace')run.traced=[...new Set([...(run.traced??[]),run.exercises[index].hanzi])];
+  if(!correct){
+    if(!alreadyCounted)run.errors=(run.errors??0)+1;
+    delete run.strokeMistakes?.[index];
+  }
   if (!correct) run.queue.push(index);
+}
+
+// Old saves and skipped tracing exercises still need a successful guided pass.
+export function requireTracing(run) {
+  const item=run.exercises[run.queue[0]];
+  if(!item||!['write','sentence'].includes(item.kind)||(run.traced??[]).includes(item.hanzi))return;
+  const existing=run.queue.findIndex(index=>run.exercises[index].kind==='trace'&&run.exercises[index].hanzi===item.hanzi);
+  if(existing>=0){run.queue.unshift(run.queue.splice(existing,1)[0]);return;}
+  run.queue.unshift(run.exercises.length);
+  run.exercises.push({kind:'trace',hanzi:item.hanzi});
+  run.total++;
+}
+
+export function countStrokeMistake(run) {
+  const index=run.queue[0];
+  run.strokeMistakes??={};
+  run.strokeMistakes[index]=(run.strokeMistakes[index]??0)+1;
+  run.errors=(run.errors??0)+1;
+  return run.strokeMistakes[index];
 }

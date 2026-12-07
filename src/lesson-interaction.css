@@ -66,3 +66,22 @@
   .game-playing .game-hud {margin-bottom:10px}
   .game-playing .section-head {margin:8px 0}
 }
+@media (max-width:700px) {
+  .hop-reminder-switch {gap:10px}
+}
+.hop-reminder-switch {display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.hop-reminder-switch #hop-reminder-toggle {
+  appearance:none;flex:none;margin:0;padding:0;width:42px;height:24px;min-height:0;
+  border:1px solid #acbbae;background:#dce4dd;border-radius:20px;position:relative;
+}
+#hop-reminder-toggle::before {content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:white;box-shadow:0 1px 3px #16281755;transition:transform .18s ease}
+#hop-reminder-toggle:checked {background:#387d2a;border-color:#387d2a}
+#hop-reminder-toggle:checked::before {transform:translateX(18px)}
+.course-open .hop-success {display:grid;align-items:center;text-align:center;padding-top:22px}
+.hop-summary {width:min(100%,440px);margin:auto}
+.hop-success .hop-streak-renewal {display:grid;grid-template-columns:1fr;justify-items:center;gap:6px;margin:12px auto 18px;padding:0;background:transparent;border-radius:0;text-align:center}
+.hop-success .hop-streak-renewal .streak-badge {width:clamp(78px,17dvh,125px);height:clamp(78px,17dvh,125px)}
+.hop-success .hop-streak-renewal-copy b {display:block;font-size:clamp(2.6rem,9dvh,4.7rem);line-height:1;margin:4px 0}
+.hop-success .hop-week {width:min(100%,360px);margin:10px 0 0}
+.hop-accuracy {font-weight:700;color:var(--accent)}
+.hop-back {display:block;margin:auto;background:transparent}

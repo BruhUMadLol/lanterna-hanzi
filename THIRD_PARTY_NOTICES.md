@@ -26,3 +26,5 @@ Für den selbst erstellten Anwendungscode wurde bisher keine gesonderte Projektl
 ## Symbole
 
 Die Symbole der Benutzeroberfläche stammen aus [Lucide](https://lucide.dev/). [Beigefügte Lizenz](public/data/LUCIDE-LICENSE.txt).
+
+- **Audio di conferma**: due effetti da [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds), licenza [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).

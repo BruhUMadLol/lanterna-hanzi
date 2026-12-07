@@ -1,4 +1,5 @@
 import {icon} from './ui.js';
+import {streakBadge,streakTiers} from './streak-badges.js';
 import HanziWriter from 'hanzi-writer';
 import {meaningFor} from './collections.js';
 import {buildPath,day,finish,freshProgress,makeRun,markAnswer,reconcileDay,shuffle} from './progression.js';
@@ -39,7 +40,7 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
     const next = current();
     document.documentElement.dataset.hanziTheme=progress.theme;
     content().innerHTML=`<section class="hop-home"><h1>${local('Percorso','Lernpfad')}</h1>
-      <div class="hop-stats"><span>${icon('flame')} <b>${progress.streak}</b> ${progress.streak===1?local('giorno','Tag'):local('giorni','Tage')}</span><span>${icon('xp')} <b>${progress.xp}</b> XP</span><button id="hop-rewards" aria-label="${local('Gemme e premi','Edelsteine und Belohnungen')}">${icon('rewards')} ${progress.gems}</button></div>
+      <div class="hop-stats"><button id="hop-streak" aria-label="${progress.streak} ${local('giorni di streak','Tage in Serie')}">${streakBadge(progress.streak)} <b>${progress.streak}</b> ${progress.streak===1?local('giorno','Tag'):local('giorni','Tage')}</button><span>${icon('xp')} <b>${progress.xp}</b> XP</span><button id="hop-rewards" aria-label="${local('Gemme e premi','Edelsteine und Belohnungen')}">${icon('rewards')} ${progress.gems}</button></div>
       <p data-daily-status>${dailyLabel()}</p><button class="hop-primary" id="hop-continue" ${!next&&!progress.run?'disabled':''}>${progress.run||next?local('Continua','Weiterlernen'):local('Percorso completato','Lernpfad abgeschlossen')}</button>
       ${path.map((unit,i)=>`<section class="hop-unit"><h2><small>${local('Unità','Einheit')} ${i+1}</small>${localized(unit)}</h2><ol>${unit.lessons.map((lesson,j)=>{
         const done = progress.completed[lesson.id];
@@ -48,6 +49,7 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
         return `<li style="--step:${[0,-1,-1,0,1,1][j%6]}"><button class="hop-node ${done?'done':lesson===next?'current':''}" data-lesson="${lesson.id}" ${available?'':'disabled'} ${lesson===next?'aria-current="step"':''} aria-label="${escape(label)}"><span aria-hidden="true">${icon(done?'check':lesson===next?'play':'lock')}</span></button><span>${escape(label)}</span></li>`;
       }).join('')}</ol></section>`).join('')}</section>`;
     content().querySelector('#hop-rewards').onclick=()=>navigate('rewards');
+    content().querySelector('#hop-streak').onclick=()=>{navigate('rewards');document.querySelector('#hop-streak-gallery').focus();};
     content().querySelector('#hop-continue').onclick=()=>progress.run?navigate('course'):next&&start(next);
     content().querySelectorAll('[data-lesson]:enabled').forEach(button=>button.onclick=()=>start(lessons.find(x=>x.id===button.dataset.lesson)));
   }
@@ -106,7 +108,8 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
     close();
     if(result){
       const earned=result;result=null;
-      content().innerHTML=`<section class="hop-exercise hop-success"><h1>${local('Sessione completata!','Übung abgeschlossen!')}</h1><p>+${earned.xp} XP · +${earned.gems} ${icon('rewards')}</p><p>${dailyLabel()}</p><button id="hop-done" class="hop-primary">${local('Vai al percorso','Zum Lernpfad')}</button></section>`;
+      const milestone=earned.daily&&streakTiers.includes(progress.streak);
+      content().innerHTML=`<section class="hop-exercise hop-success"><h1>${local('Sessione completata!','Übung abgeschlossen!')}</h1>${milestone?`<div class="streak-celebration">${streakBadge(progress.streak)}<p>${progress.streak} ${progress.streak===1?local('giorno di streak','Tag in Serie'):local('giorni di streak','Tage in Serie')}</p></div>`:''}<p>+${earned.xp} XP · +${earned.gems} ${icon('rewards')}</p><p>${dailyLabel()}</p><button id="hop-done" class="hop-primary">${local('Vai al percorso','Zum Lernpfad')}</button></section>`;
       content().querySelector('#hop-done').onclick=()=>navigate('home');return;
     }
     const run=progress.run;
@@ -190,6 +193,7 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
     document.documentElement.dataset.hanziTheme=progress.theme;
     const names={green:local('Verde mela','Apfelgrün'),jade:local('Giada','Jade'),coral:local('Corallo','Koralle')};
     content().innerHTML=`<section class="hop-home"><h1>${local('Premi','Belohnungen')}</h1><p>${icon('rewards')} ${progress.gems} · ${progress.xp} XP · ${local('Livello','Stufe')} ${1+Math.floor(progress.xp/100)}</p>
+     <section class="streak-gallery" aria-labelledby="hop-streak-gallery"><h2 id="hop-streak-gallery" tabindex="-1">${local('Traguardi della streak','Meilensteine der Serie')}</h2><ul>${streakTiers.map(days=>`<li class="${progress.streak>=days?'reached':''}">${streakBadge(days,progress.streak<days)}<strong>${days} ${days===1?local('giorno','Tag'):local('giorni','Tage')}</strong><small>${progress.streak>=days?local('Raggiunto','Erreicht'):local('Da raggiungere','Noch offen')}</small></li>`).join('')}</ul></section>
      ${Object.entries(names).map(([id,name])=>`<button class="hop-choice" data-theme-buy="${id}" ${id===progress.theme||(!progress.owned.includes(id)&&progress.gems<100)?'disabled':''}>${name} · ${id===progress.theme?local('Attivo','Aktiv'):progress.owned.includes(id)?local('Usa','Verwenden'):'100 '+icon('rewards')}</button>`).join('')}
      <button class="hop-choice" id="hop-freeze" ${progress.gems<50||progress.freezes>=2?'disabled':''}>${local('Protezione streak','Serienschutz')} · ${progress.freezes}/2 · 50 ${icon('rewards')}</button></section>`;
     content().querySelectorAll('[data-theme-buy]:enabled').forEach(btn=>btn.onclick=()=>{

@@ -62,3 +62,25 @@
 .hop-stats button svg,.hop-success p svg{color:#684fba}
 .hop-node svg{display:block;width:26px;height:26px;margin:auto}
 #lives svg{margin-inline:2px;fill:currentColor}
+.streak-badge {
+  display:inline-block;
+  flex:none;
+  width:38px;
+  height:38px;
+  background-image:url('/streak-badges.png');
+  background-size:200% 200%;
+  background-repeat:no-repeat;
+  vertical-align:middle;
+}
+.streak-tier-0 {background-position:left top}
+.streak-tier-1 {background-position:right top}
+.streak-tier-2 {background-position:left bottom}
+.streak-tier-3 {background-position:right bottom}
+.streak-inactive {filter:grayscale(1);opacity:.48}
+#hop-streak {gap:3px;padding:3px}
+#hop-streak .streak-badge {width:clamp(23px,9vw,38px);height:clamp(23px,9vw,38px)}
+.streak-gallery ul {list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.streak-gallery li {display:grid;justify-items:center;gap:4px;padding:8px 2px;text-align:center;border-radius:12px;background:white;border:1px solid var(--line);font-size:clamp(10px,2.7vw,15px)}
+.streak-gallery li.reached {background:#fff5da;border-color:#deb77b}
+.streak-gallery .streak-badge {width:min(100%,64px);height:auto;aspect-ratio:1}
+.streak-celebration .streak-badge {width:128px;height:128px}

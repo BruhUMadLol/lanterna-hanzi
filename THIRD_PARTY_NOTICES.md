@@ -22,3 +22,7 @@ Capacitor, dessen Plugins, Vite, Playwright und weitere npm-Abhängigkeiten werd
 Die Mandarin-Aussprache wird durch die installierte Sprachausgabe des Geräts erzeugt. Es werden keine Aufnahmen von Yoyo Chinese mitgeliefert. Die [Pinyin-Tabelle von Yoyo Chinese](https://yoyochinese.com/chinese-learning-tools/Mandarin-Chinese-pronunciation-lesson/pinyin-chart-table) wurde bei der ursprünglichen Recherche als Referenz verwendet.
 
 Für den selbst erstellten Anwendungscode wurde bisher keine gesonderte Projektlizenz festgelegt. Öffentlich einsehbarer Quellcode und die Lizenzen der eingebundenen Daten sind getrennt zu betrachten.
+
+## Symbole
+
+Die Symbole der Benutzeroberfläche stammen aus [Lucide](https://lucide.dev/). [Beigefügte Lizenz](public/data/LUCIDE-LICENSE.txt).

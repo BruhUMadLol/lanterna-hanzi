@@ -55,3 +55,10 @@
 @keyframes hop-in { from {opacity:0;transform:translateY(5px)} to {opacity:1;transform:translateY(0)} }
 @media(prefers-reduced-motion:reduce){.hop-home *,.hop-exercise *{animation:none!important;transition:none!important}}
 .hop-unit li { width: min(72%, 370px); }
+.hop-stats svg,.hop-choice svg,.hop-exercise button svg,.hop-success p svg,.hop-home>p svg,.language-options svg,.practice-tools svg,.word button svg,#lives svg {width:1em;height:1em;vertical-align:-.12em}
+.hop-stats button{display:flex}
+.hop-stats span:first-child svg{color:#ae4507}
+.hop-stats span:nth-child(2) svg{color:#825900}
+.hop-stats button svg,.hop-success p svg{color:#684fba}
+.hop-node svg{display:block;width:26px;height:26px;margin:auto}
+#lives svg{margin-inline:2px;fill:currentColor}

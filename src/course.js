@@ -1,3 +1,4 @@
+import {icon} from './ui.js';
 import HanziWriter from 'hanzi-writer';
 import {meaningFor} from './collections.js';
 import {buildPath,day,finish,freshProgress,makeRun,markAnswer,reconcileDay,shuffle} from './progression.js';
@@ -38,13 +39,13 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
     const next = current();
     document.documentElement.dataset.hanziTheme=progress.theme;
     content().innerHTML=`<section class="hop-home"><h1>${local('Percorso','Lernpfad')}</h1>
-      <div class="hop-stats"><span>🔥 <b>${progress.streak}</b> ${progress.streak===1?local('giorno','Tag'):local('giorni','Tage')}</span><span>⚡ <b>${progress.xp}</b> XP</span><button id="hop-rewards" aria-label="${local('Gemme e premi','Edelsteine und Belohnungen')}">◆ ${progress.gems}</button></div>
+      <div class="hop-stats"><span>${icon('flame')} <b>${progress.streak}</b> ${progress.streak===1?local('giorno','Tag'):local('giorni','Tage')}</span><span>${icon('xp')} <b>${progress.xp}</b> XP</span><button id="hop-rewards" aria-label="${local('Gemme e premi','Edelsteine und Belohnungen')}">${icon('rewards')} ${progress.gems}</button></div>
       <p data-daily-status>${dailyLabel()}</p><button class="hop-primary" id="hop-continue" ${!next&&!progress.run?'disabled':''}>${progress.run||next?local('Continua','Weiterlernen'):local('Percorso completato','Lernpfad abgeschlossen')}</button>
       ${path.map((unit,i)=>`<section class="hop-unit"><h2><small>${local('Unità','Einheit')} ${i+1}</small>${localized(unit)}</h2><ol>${unit.lessons.map((lesson,j)=>{
         const done = progress.completed[lesson.id];
         const available = done||lesson===next;
         const label = lesson.kind==='words'?lesson.words.join(' · '):lesson.kind==='sentences'?local('Frasi','Sätze'):local('Ripasso','Wiederholung');
-        return `<li style="--step:${[0,-1,-1,0,1,1][j%6]}"><button class="hop-node ${done?'done':lesson===next?'current':''}" data-lesson="${lesson.id}" ${available?'':'disabled'} ${lesson===next?'aria-current="step"':''} aria-label="${escape(label)}"><span aria-hidden="true">${done?'✓':lesson===next?'▶':'🔒'}</span></button><span>${escape(label)}</span></li>`;
+        return `<li style="--step:${[0,-1,-1,0,1,1][j%6]}"><button class="hop-node ${done?'done':lesson===next?'current':''}" data-lesson="${lesson.id}" ${available?'':'disabled'} ${lesson===next?'aria-current="step"':''} aria-label="${escape(label)}"><span aria-hidden="true">${icon(done?'check':lesson===next?'play':'lock')}</span></button><span>${escape(label)}</span></li>`;
       }).join('')}</ol></section>`).join('')}</section>`;
     content().querySelector('#hop-rewards').onclick=()=>navigate('rewards');
     content().querySelector('#hop-continue').onclick=()=>progress.run?navigate('course'):next&&start(next);
@@ -105,7 +106,7 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
     close();
     if(result){
       const earned=result;result=null;
-      content().innerHTML=`<section class="hop-exercise hop-success"><h1>${local('Sessione completata!','Übung abgeschlossen!')}</h1><p>+${earned.xp} XP · +${earned.gems} ◆</p><p>${dailyLabel()}</p><button id="hop-done" class="hop-primary">${local('Vai al percorso','Zum Lernpfad')}</button></section>`;
+      content().innerHTML=`<section class="hop-exercise hop-success"><h1>${local('Sessione completata!','Übung abgeschlossen!')}</h1><p>+${earned.xp} XP · +${earned.gems} ${icon('rewards')}</p><p>${dailyLabel()}</p><button id="hop-done" class="hop-primary">${local('Vai al percorso','Zum Lernpfad')}</button></section>`;
       content().querySelector('#hop-done').onclick=()=>navigate('home');return;
     }
     const run=progress.run;
@@ -119,9 +120,9 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
     const prompt=kind==='blank'?item.example.tokens.map((token,i)=>i===item.blank?'____':token).join(' '):item.example?item.example[language()]:kind==='write'?meaningFor(word,language())+' · '+word.pinyin:hanzi;
     const choices=item.choices;
     const choiceLabel=choice=>kind==='meaning'?meaningFor(dictionary.get(choice),language()):kind==='pinyin'?dictionary.get(choice).pinyin:choice;
-    content().innerHTML=`<section class="hop-exercise"><div class="hop-exercise-head"><button id="hop-exit" aria-label="${local('Torna al percorso','Zurück zum Lernpfad')}">✕</button><progress max="${run.total}" value="${run.total-run.queue.length}" aria-label="${local('Avanzamento','Fortschritt')}"></progress><span>${run.total-run.queue.length}/${run.total}</span></div>
+    content().innerHTML=`<section class="hop-exercise"><div class="hop-exercise-head"><button id="hop-exit" aria-label="${local('Torna al percorso','Zurück zum Lernpfad')}">${icon('close')}</button><progress max="${run.total}" value="${run.total-run.queue.length}" aria-label="${local('Avanzamento','Fortschritt')}"></progress><span>${run.total-run.queue.length}/${run.total}</span></div>
       <h1>${title}</h1><p class="hop-prompt">${escape(prompt)}</p>
-      ${kind==='blank'?'':`<button id="hop-audio">♪ ${local('Ascolta','Anhören')}</button>`}
+      ${kind==='blank'?'':`<button id="hop-audio">${icon('audio')} ${local('Ascolta','Anhören')}</button>`}
       <div id="hop-interaction">${writing?'<div id="hop-writing"></div><p id="hop-character"></p><button id="hop-skip">'+local('Riprova più tardi','Später erneut versuchen')+'</button>':choices?choices.map((choice,i)=>`<button class="hop-choice" data-answer="${i}">${escape(choiceLabel(choice))}</button>`).join(''):'<div id="hop-selected" class="hop-tiles"></div><div id="hop-tiles" class="hop-tiles"></div><button id="hop-check" class="hop-primary" disabled>'+local('Controlla','Prüfen')+'</button>'}</div>
       <div id="hop-feedback" aria-live="polite"></div><button id="hop-next" class="hop-primary" hidden>${local('Continua','Weiter')}</button></section>`;
     const el=id=>content().querySelector('#'+id);
@@ -188,9 +189,9 @@ export function setupCourse({units,words,state,persist,language,escape,navigate,
   function rewards() {
     document.documentElement.dataset.hanziTheme=progress.theme;
     const names={green:local('Verde mela','Apfelgrün'),jade:local('Giada','Jade'),coral:local('Corallo','Koralle')};
-    content().innerHTML=`<section class="hop-home"><h1>${local('Premi','Belohnungen')}</h1><p>◆ ${progress.gems} · ${progress.xp} XP · ${local('Livello','Stufe')} ${1+Math.floor(progress.xp/100)}</p>
-     ${Object.entries(names).map(([id,name])=>`<button class="hop-choice" data-theme-buy="${id}" ${id===progress.theme||(!progress.owned.includes(id)&&progress.gems<100)?'disabled':''}>${name} · ${id===progress.theme?local('Attivo','Aktiv'):progress.owned.includes(id)?local('Usa','Verwenden'):'100 ◆'}</button>`).join('')}
-     <button class="hop-choice" id="hop-freeze" ${progress.gems<50||progress.freezes>=2?'disabled':''}>${local('Protezione streak','Serienschutz')} · ${progress.freezes}/2 · 50 ◆</button></section>`;
+    content().innerHTML=`<section class="hop-home"><h1>${local('Premi','Belohnungen')}</h1><p>${icon('rewards')} ${progress.gems} · ${progress.xp} XP · ${local('Livello','Stufe')} ${1+Math.floor(progress.xp/100)}</p>
+     ${Object.entries(names).map(([id,name])=>`<button class="hop-choice" data-theme-buy="${id}" ${id===progress.theme||(!progress.owned.includes(id)&&progress.gems<100)?'disabled':''}>${name} · ${id===progress.theme?local('Attivo','Aktiv'):progress.owned.includes(id)?local('Usa','Verwenden'):'100 '+icon('rewards')}</button>`).join('')}
+     <button class="hop-choice" id="hop-freeze" ${progress.gems<50||progress.freezes>=2?'disabled':''}>${local('Protezione streak','Serienschutz')} · ${progress.freezes}/2 · 50 ${icon('rewards')}</button></section>`;
     content().querySelectorAll('[data-theme-buy]:enabled').forEach(btn=>btn.onclick=()=>{
       const id=btn.dataset.themeBuy;
       if(!progress.owned.includes(id)){progress.gems-=100;progress.owned.push(id);}

@@ -24,10 +24,10 @@ test('mobile layout and lantern wrong answer loses exactly one life',async({page
  const hanzi=await page.locator('#lantern span').textContent();const pinyin=await page.evaluate(async h=>(await (await fetch('/data/words.json')).json()).find(w=>w.hanzi===h).pinyin,hanzi);
  await page.locator('[data-answer]').filter({hasText:pinyin}).first().click();await expect(page.locator('#writing svg')).toBeVisible();await page.screenshot({path:'screenshots/game-mobile.png',fullPage:true});
  await page.locator('#quit').click();await expect(page.locator('h1')).toHaveText('Partita completata');
- await page.locator('#again').click();await page.locator('#play').click();const h=await page.locator('#lantern span').textContent();const correct=await page.evaluate(async h=>(await (await fetch('/data/words.json')).json()).find(w=>w.hanzi===h).pinyin,h);await page.locator(`[data-answer]:not([data-answer="${correct}"])`).first().click();await expect(page.locator('#lives')).toHaveText('♥ ♥');
+ await page.locator('#again').click();await page.locator('#play').click();const h=await page.locator('#lantern span').textContent();const correct=await page.evaluate(async h=>(await (await fetch('/data/words.json')).json()).find(w=>w.hanzi===h).pinyin,h);await page.locator(`[data-answer]:not([data-answer="${correct}"])`).first().click();await expect(page.locator('#lives')).toHaveAttribute('aria-label','2 vite disponibili');
 });
 test('match is bounded to 180 seconds and timeout consumes lives',async({page})=>{
- await page.clock.install();await page.locator('#game-card').click();await page.locator('#play').click();await page.clock.runFor(12100);await expect(page.locator('#lives')).toHaveText('♥ ♥');await page.clock.runFor(24100);await expect(page.locator('h1')).toHaveText('Partita completata');
+ await page.clock.install();await page.locator('#game-card').click();await page.locator('#play').click();await page.clock.runFor(12100);await expect(page.locator('#lives')).toHaveAttribute('aria-label','2 vite disponibili');await page.clock.runFor(24100);await expect(page.locator('h1')).toHaveText('Partita completata');
 });
 test('actual stroke path completes a character, reverse direction rejected',async({page})=>{
  await page.locator('#catalog').click();await page.locator('#search').fill('一');await page.locator('[data-practice="9754"]').click();await page.locator('#write').click();await expect(page.locator('#writing svg')).toBeVisible();await page.waitForTimeout(300);

@@ -18,7 +18,7 @@ export function practiceMarkup({word,mode,ci,session,deckName,esc}){
  <div class="character-progress">${[...word.hanzi].map((c,i)=>`<button data-char="${i}" aria-label="${t('Carattere')} ${i+1}" class="${ci===i?'selected':''}">${esc(c)}</button>`).join('')}</div>
  <h2 id="feedback" class="practice-feedback" aria-live="polite">${t(mode==='trace'?'Segui il pennello.':'Ora tocca a te.')}</h2>
  <div class="tabs"><button id="trace" class="${mode==='trace'?'selected':''}">${t('Nachzeichnen · Ricalca')}</button><button id="write" class="${mode==='write'?'selected':''}">${t('Schreiben · A memoria')}</button></div>
- <div class="practice-tools"><button id="animate">▷ ${t('Mostra animazione')}</button><button id="retry">↻ ${t('Ricomincia carattere')}</button></div>
+ <div class="practice-tools"><button id="animate">${icon('play')} ${t('Mostra animazione')}</button><button id="retry">${icon('retry')} ${t('Ricomincia carattere')}</button></div>
  <p class="practice-explanation">${t('Rispetta l’ordine, la direzione e la posizione dei tratti. Un tratto sbagliato si illumina per aiutarti.')}</p></div>
  <div class="study-navigation" role="group" aria-label="${t('Navigazione parole')}"><button id="previous-word" aria-label="${t('Parola precedente')}" ${controls.previous?'':'disabled'}>← ${t('Precedente')}</button><span id="study-position">${session?`${session.index+1} / ${session.ids.length}`:'1 / 1'}</span><button id="next-word" ${controls.next?'':'disabled'}>${controls.nextLabel} →</button></div>`;
 }
